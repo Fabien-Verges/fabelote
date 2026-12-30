@@ -1,0 +1,87 @@
+/* ── Le thème du président ────────────────────────────────────────────────────
+ * Un tapis pourpre : ni le vert de la belote ni le bleu de la coinche. Trois
+ * jeux dans le même salon doivent se reconnaître avant qu'on ait lu un mot.
+ *
+ * Chaque sélecteur commence par .game-president, et scripts/check-theme.mjs fait
+ * échouer le build sinon. */
+
+.game-president {
+  --felt-a: #5a2d55;
+  --felt-b: #3b1c3a;
+  --felt-c: #241226;
+  --felt-edge: rgba(226, 190, 220, .22);
+  --gold: #e8c6de;
+  --gold-dim: #a3819c;
+}
+
+/* ── La barre du bas ──────────────────────────────────────────────────────────
+ * Poser ou passer. Elle flotte sous le tapis : choisir ses cartes se fait en
+ * regardant sa main, et pousser le tapis vers le haut coûterait justement ce
+ * qu'on regarde. */
+
+/* Le panneau de jeu FLOTTE au-dessus du feutre, calé juste au-dessus de votre
+   main : le tapis ne rétrécit pas pour poser une question. Le placement vient de
+   `.bid`, partagé avec les cinq autres tapis ; il n'y a ici que la disposition
+   en rangée, qui est propre au président — une phrase et deux boutons. */
+.game-president { --prompt-bg: rgba(38, 16, 36, .95); }
+
+.game-president .play-bar {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  flex-wrap: wrap;
+  width: min(28rem, calc(100% - 1.4rem));
+}
+
+.game-president .play-hint {
+  margin: 0;
+  flex: 1 1 100%;
+  text-align: center;
+  font-size: .85rem;
+  color: var(--ink-dim);
+}
+
+.game-president .play-bar .btn { min-width: 7rem; }
+
+/* La combinaison qu'on s'apprête à poser, comptée dans le bouton. */
+.game-president .play-count {
+  display: inline-block;
+  min-width: 1.4rem;
+  margin-left: .35rem;
+  padding: 0 .3rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Les rôles ────────────────────────────────────────────────────────────────
+ * Hérités de la manche précédente, ils changent qui doit quoi à qui. Assez
+ * visibles pour qu'on s'en souvienne, assez discrets pour ne pas manger le
+ * badge. */
+
+.game-president .ts-role {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: -0.7rem;
+  z-index: 3;
+  padding: .05rem .4rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .55);
+  border: 1px solid var(--felt-edge);
+  font-size: .6rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--gold);
+}
+
+.game-president .ts-role.out { background: rgba(120, 90, 40, .8); color: #fff3d0; }
+
+/* Le classement de la manche, dans le récap. */
+.game-president .standings { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.game-president .standings td { padding: .25rem .2rem; border-bottom: 1px solid rgba(226,190,220,.14); }
+.game-president .standings .place { width: 2rem; color: var(--gold); font-weight: 700; }
+.game-president .standings .pts { text-align: right; font-variant-numeric: tabular-nums; }
+.game-president .standings .me td { color: #fff; font-weight: 600; }

@@ -1,0 +1,203 @@
+/* ── Salon vocal ──────────────────────────────────────────────────────────── */
+/* The mic sits just inside the sound button: both are table furniture, and the
+   pair reads as one control — what I send, and what I hear. */
+.mic-btn {
+  position: absolute;
+  left: 5.6rem; top: .6rem;
+  z-index: 470;
+  display: grid;
+  place-items: center;
+  width: 2.1rem; height: 2.1rem;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, .45);
+  border: 1px solid var(--felt-line);
+  color: var(--ink);
+  /* The icon is sized in em, so this is what sets it. */
+  font-size: 1.2rem;
+  line-height: 1;
+  backdrop-filter: blur(4px);
+  cursor: pointer;
+}
+.mic-btn:hover { border-color: var(--gold); }
+/* Not in the voice room: still there, so nothing beside it ever moves mid-game. */
+.mic-btn.idle { opacity: .45; }
+/* The glyph is currentColor throughout, so this reddens the microphone and its
+   slash together — no hairline drawn over a grey emoji that ignores it. */
+.mic-btn.off  { color: var(--ko); border-color: var(--ko); }
+
+/* Presence, not a count: the unread badge keeps the other corner. */
+.voice-dot {
+  position: absolute;
+  bottom: -4px; left: -4px;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 2px rgba(0,0,0,.5);
+}
+
+.voice-controls { display: flex; flex-direction: column; gap: .6rem; }
+.voice-controls.compact { gap: .45rem; }
+
+/* Pills that fit their name, wrapping as they go. Stacked full-width rows made
+   four short nicknames look like a form, and the list's own default indent left
+   a gutter down the left with nothing in it. */
+.voice-roster {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+
+.voice-member {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .25rem .5rem .25rem .28rem;
+  border: 1px solid var(--felt-line);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .26);
+  max-width: 100%;
+  transition: border-color .18s ease, background .18s ease;
+}
+.voice-member .avatar { --avatar-size: 28px; }
+.voice-member.speaking { border-color: rgba(110, 231, 168, .55); background: rgba(14, 62, 45, .5); }
+.voice-member.offline { opacity: .5; }
+/* Not greyed out like an absent player: they ARE here, and the others hear
+   them. It is the link to us that is missing, so the ring says "attention",
+   not "gone". */
+.voice-member.lost { border-color: rgba(240, 198, 116, .5); }
+
+/* The avatar's own disc clips its contents, so the halo lives in this wrapper. */
+.voice-face {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px transparent;
+  transition: box-shadow .16s ease;
+}
+.voice-face.talking { box-shadow: 0 0 0 2px var(--ok); }
+
+.voice-name {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+  font-size: .84rem;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.voice-name em { font-style: normal; font-size: .68rem; color: var(--ink-dim); }
+
+.voice-mic { flex: none; display: grid; place-items: center; font-size: .95rem; opacity: .75; }
+.voice-mic.off { color: var(--ko); opacity: 1; }
+
+/* Local only: this silences somebody for us, never for the table. */
+.voice-hush {
+  flex: none;
+  width: 22px; height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--felt-line);
+  background: transparent;
+  color: var(--ink-dim);
+  font-size: .72rem;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+}
+.voice-hush:hover { border-color: var(--gold); color: var(--ink); }
+.voice-hush.on { color: var(--ko); border-color: rgba(242,160,138,.4); }
+
+.voice-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.voice-actions .btn { align-self: flex-start; padding: .55rem 1rem; }
+
+/* The in-room controls borrow the roster card's geometry exactly — same pill,
+   same height, same quiet background. They are settings sitting among the
+   people they act on, not the panel's call to action. */
+.voice-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 32px;
+  padding: .3rem .75rem;
+  border: 1px solid var(--felt-line);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .26);
+  color: var(--ink-dim);
+  font-size: .8rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color .15s ease, background .15s ease, color .15s ease;
+}
+.voice-btn:hover:not(:disabled) {
+  border-color: var(--gold-dim);
+  background: rgba(0, 0, 0, .36);
+  color: var(--ink);
+}
+/* Open mic wears the same green the halo does; cut wears the same red as a
+   silenced member. Nothing new to learn. */
+.voice-btn.mic { color: var(--ink); border-color: rgba(110, 231, 168, .35); }
+.voice-btn.mic svg { font-size: 1.05rem; }
+.voice-btn.mic.off {
+  color: var(--ko);
+  border-color: rgba(242, 160, 138, .4);
+  background: rgba(242, 160, 138, .08);
+}
+.voice-btn.quit:hover:not(:disabled) { color: var(--ko); border-color: rgba(242, 160, 138, .4); }
+
+.voice-empty {
+  margin: 0;
+  color: var(--ink-dim);
+  font-size: .84rem;
+  font-style: italic;
+}
+
+.voice-error { margin: 0; color: var(--ko); font-size: .8rem; }
+
+/* Autoplay was refused; only a tap can lift that. */
+.voice-tap {
+  border: 1px solid var(--warn);
+  border-radius: 10px;
+  background: rgba(240, 198, 116, .12);
+  color: var(--warn);
+  padding: .45rem .6rem;
+  font-size: .82rem;
+  cursor: pointer;
+}
+
+.tag.voice { border-color: transparent; padding: 0; font-size: .78rem; }
+
+/* The in-game disclosure, at the top of the side panel. */
+.side-voice {
+  border-bottom: 1px solid var(--felt-line);
+  padding: 0 .9rem .6rem;
+}
+.side-voice-head {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  width: 100%;
+  padding: .5rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: .88rem;
+  cursor: pointer;
+}
+.side-voice-head em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: .74rem;
+  color: var(--ink-dim);
+}
+.side-voice-head .chevron {
+  transition: transform .15s;
+  color: var(--ink-dim);
+  font-size: .8rem;
+}
+.side-voice.open .side-voice-head .chevron { transform: rotate(180deg); }
+

@@ -1,0 +1,589 @@
+/* ── Card ─────────────────────────────────────────────────────────────────── */
+.card-face {
+  width: var(--card-w);
+  height: auto;
+  display: block;
+  border-radius: 6px;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .45));
+  /* Promote to its own layer: these portraits are heavy path soup and must be
+     rasterised once, then only ever composited. */
+  will-change: transform;
+}
+
+/* ── Game table ───────────────────────────────────────────────────────────── */
+.game-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  /* dvh, not vh: the mobile URL bar would otherwise crop the fan. */
+  height: 100dvh;
+  /* And in a standalone install, the home indicator sits over the bottom of the
+     fan unless the table stops short of it. */
+  padding-bottom: env(safe-area-inset-bottom);
+  /* A pull-to-refresh mid-trick is the worst possible bug here. */
+  touch-action: manipulation;
+  user-select: none;
+}
+
+/* ── Score ───────────────────────────────────────────────────────────────── */
+/* Two numbers and a suit, in the corner of the felt. The bar that used to carry
+   them ran the full width of the screen and cost the table about a centimetre of
+   height on a phone — for two numbers and a sentence that was only true for ten
+   seconds a deal. */
+.score {
+  position: absolute;
+  right: .6rem; top: .6rem;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .1rem;
+  padding: .3rem .55rem .35rem;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, .45);
+  border: 1px solid var(--felt-line);
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+.score-row { display: flex; gap: .7rem; }
+.score-side { display: flex; flex-direction: column; align-items: center; line-height: 1.05; }
+.score-side em {
+  font-style: normal;
+  font-size: .6rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+.score-side strong {
+  font-size: clamp(1.2rem, 3vmin, 1.6rem);
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.score-trump {
+  font-size: clamp(1rem, 2.6vmin, 1.4rem);
+  line-height: 1;
+  color: #f2ede2;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, .6);
+}
+.score-trump.red { color: #ff6b57; }
+
+/* ── Felt ─────────────────────────────────────────────────────────────────── */
+.felt {
+  position: relative;
+  flex: 1;
+  margin: max(.4rem, env(safe-area-inset-top)) .4rem .4rem;
+  border-radius: 22px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 45%,
+      var(--felt-a) 0%, var(--felt-b) 55%, var(--felt-c) 100%);
+  box-shadow:
+    inset 0 0 0 1px var(--felt-edge),
+    inset 0 0 80px rgba(0,0,0,.45),
+    0 10px 30px rgba(0,0,0,.35);
+  /* Perspective is what makes the flips read as cards turning over rather than
+     as a flat squash. */
+  perspective: 1400px;
+}
+
+/* A faint weave so the felt is not a flat wash of colour. */
+.felt::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .28;
+  background-image:
+    repeating-linear-gradient(45deg,  var(--felt-weave-light) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(-45deg, var(--felt-weave-dark)  0 1px, transparent 1px 3px);
+}
+
+.felt-note {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--ink-dim);
+  font-size: .85rem;
+  letter-spacing: .06em;
+  pointer-events: none;
+}
+
+/* ── Cards ────────────────────────────────────────────────────────────────── */
+.pc {
+  position: absolute;
+  left: 0; top: 0;
+  transform-origin: 50% 50%;
+  /* No permanent `will-change`: a layer promoted for the whole session is
+     rasterised once, at the scale it had then, and every later size change
+     stretches that bitmap — which is exactly what made the court cards look
+     soft. Motion adds and removes will-change around each animation instead. */
+}
+.pc.playable { cursor: pointer; }
+/* A card nobody can play is scenery. Leaving it clickable let an illegal card
+   lying across a legal one swallow the hover — and the drag that starts it. */
+.pc:not(.playable) { pointer-events: none; }
+
+/* The layer the player touches. The card's seat in the fan lives on `.pc`; the
+   lift, the press and the drag live here, so a drag writing x/y never fights the
+   layout animation writing it back. */
+.pc-lift {
+  position: relative;
+  width: 100%; height: 100%;
+  transform-origin: 50% 50%;
+  /* Perspective has to be re-declared here: the felt's only reaches its own
+     children, and the flip now sits two levels further down. */
+  perspective: 900px;
+}
+.pc.playable .pc-lift { cursor: grab; }
+.pc.playable .pc-lift:active { cursor: grabbing; }
+
+.pc-inner {
+  position: relative;
+  width: 100%; height: 100%;
+  transform-style: preserve-3d;
+}
+
+.pc-side {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 7%;
+  overflow: hidden;
+  box-shadow: 0 4px 10px rgba(0,0,0,.45);
+}
+.pc-side svg { width: 100%; height: 100%; display: block; }
+
+.pc-front { background: #fdfcf8; }
+/* The back carries its own colours — see scripts/build-deck.mjs. Forcing `fill`
+   from here would flatten the lattice back into one solid block. */
+.pc-back  { transform: rotateY(180deg); }
+
+/* Unplayable cards dim their body, never their ink: on a green felt a faded red
+   suit reads as black, and the colour is the information. */
+.pc.muted .pc-front { filter: brightness(.72) contrast(.95); }
+.pc.playable .pc-front { box-shadow: 0 0 0 2px rgba(212,175,55,.75), 0 6px 16px rgba(0,0,0,.5); }
+/* The card under the cursor keeps its place in the pile — only its outline says
+   it is the one picked. Promoting it over its neighbours reordered the fan under
+   the mouse, which is exactly what made aiming at a card so fiddly. */
+@media (hover: hover) {
+  .pc.playable:hover .pc-front { box-shadow: 0 0 0 2px var(--gold), 0 16px 30px rgba(0,0,0,.6); }
+}
+.pc.playable:active .pc-front { box-shadow: 0 0 0 2px var(--gold), 0 16px 30px rgba(0,0,0,.6); }
+
+/* ── Seats ────────────────────────────────────────────────────────────────── */
+/* A face, the suit it took at, and its name curving underneath. Nothing else:
+   the plate that used to carry the name, the chips and the trick count had to be
+   given a fixed width so that four of them matched — and a fixed width is a big
+   empty box around a short name. A disc has no such problem: it is the same size
+   for "Bob" as for "Jean-Michel". */
+.ts {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .05rem;
+  pointer-events: none;
+  --avatar-size: clamp(52px, 9vmin, 104px);
+  width: calc(var(--avatar-size) * 1.8);
+  transition: top .35s ease, left .35s ease;
+  /* Over the opponents' backs on purpose: those cards say nothing but "a card is
+     here". Your own badge is the exception — see .ts-bottom below. */
+  z-index: 220;
+}
+/* Only your own badge takes a pointer, and only for the reaction button it
+   carries — everything else on the felt must stay clickable through it. */
+.ts.mine { pointer-events: auto; touch-action: manipulation; }
+.ts-top    { transform: translate(-50%, 0); }
+.ts-left   { transform: translate(0, -50%); }
+.ts-right  { transform: translate(-100%, -50%); }
+.ts-bottom {
+  transform: translate(0, -50%);
+  --avatar-size: clamp(56px, 9.6vmin, 112px);
+  /* Under your own fan, not over it: the cards you are about to play beat a
+     badge whose contents you already know. */
+  z-index: 90;
+}
+
+/* The suit the taker went with, above the face. The row is always there, empty
+   until somebody takes, so no face shifts when one does. */
+.ts-suit {
+  flex: none;
+  height: calc(var(--avatar-size) * .44);
+  line-height: calc(var(--avatar-size) * .44);
+  font-size: calc(var(--avatar-size) * .44);
+  color: #f2ede2;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, .75), 0 0 3px rgba(0, 0, 0, .9);
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+.ts-suit.on { opacity: 1; }
+.ts-suit.red { color: #ff6b57; }
+
+.ts-avatar { position: relative; flex: none; }
+.ts .avatar { box-shadow: inset 0 0 0 1px rgba(212, 175, 55, .28), 0 4px 14px rgba(0, 0, 0, .5); }
+
+/* Speaking: a green rim OUTSIDE the turn clock, so the two never share a groove
+   and neither has to be read through the other. It is painted UNDER everything
+   pinned to the face — the pack, the partner dot, the clock, the reaction
+   button — which all carry a dark rim of their own, so the green appears to run
+   around them rather than straight through them. */
+.ts.talking .ts-avatar::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  z-index: 1;
+  border-radius: 50%;
+  border: 3px solid var(--ok);
+  pointer-events: none;
+}
+.ts-dealer, .ts-clock, .ts-react-btn { z-index: 2; }
+
+/* Who is dealing. A small pack in the corner of the face says it without a word
+   of French, which a chip reading "DONNEUR" could not. */
+.ts-dealer {
+  position: absolute;
+  right: -2px; top: -1px;
+  width: calc(var(--avatar-size) * .34);
+  height: calc(var(--avatar-size) * .34);
+  min-width: 18px; min-height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #0b2f24;
+  box-shadow: 0 0 0 3px #0b2f24, 0 0 0 4.5px rgba(212, 175, 55, .55), 0 3px 8px rgba(0, 0, 0, .55);
+}
+.ts-dealer svg { width: 72%; height: 72%; display: block; }
+.ts-dealer .under { fill: #c9c2b3; }
+.ts-dealer .over  { fill: #fdfcf8; }
+.ts-dealer rect   { stroke: #0b2f24; stroke-width: 1.1; }
+
+.ts-ring { position: absolute; inset: -5px; width: calc(100% + 10px); height: calc(100% + 10px); transform: rotate(-90deg); }
+.ts-ring-track { fill: none; stroke: rgba(0, 0, 0, .45); stroke-width: 4; }
+.ts-ring-fill {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 125.6;
+  transition: stroke-dashoffset .2s linear;
+}
+
+/* The name, written along a shallow arc under the face. Stroke is painted
+   BEFORE the fill, so the dark outline sits behind the letters rather than over
+   them — that is what keeps it readable on bare felt, on a card back and on a
+   court card alike, now that there is no plate to guarantee contrast. */
+.ts-name {
+  flex: none;
+  width: 100%;
+  /* Explicit ratio, not `height: auto`: an inline SVG sized by percentage in a
+     flex column can end up with no height at all, and since `overflow` is
+     visible the text was then drawn from a zero-height box tucked under the
+     disc — which is how the name ended up behind the face. The ratio pins the
+     box, so the arc lands where the arc was computed to land. */
+  aspect-ratio: 100 / 26;
+  overflow: visible;
+}
+.ts-name text {
+  fill: var(--ink);
+  font-family: inherit;
+  font-weight: 600;
+  paint-order: stroke fill;
+  stroke: rgba(0, 0, 0, .82);
+  stroke-width: 3.2;
+  stroke-linejoin: round;
+  transition: fill .18s ease;
+}
+
+/* Whose turn it is — the one thing a player scans the table for. */
+.ts.on { z-index: 240; }
+.ts-bottom.on { z-index: 90; }
+.ts.on .ts-name text { fill: var(--gold); }
+/* Whose turn it is, said twice: the gold rim tells you where to look, and the
+   slow breath tells you the table is waiting rather than merely lit. Scaled on
+   the wrapper, so the clock and the chips pinned to the face breathe with it. */
+.ts.on .ts-avatar { animation: seatBreathe 2.4s ease-in-out infinite; }
+@keyframes seatBreathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.09); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ts.on .ts-avatar { animation: none; }
+}
+.ts.on .avatar {
+  box-shadow:
+    inset 0 0 0 2px var(--gold),
+    0 0 0 4px rgba(212, 175, 55, .3),
+    0 0 22px rgba(212, 175, 55, .45);
+  animation: seatPulse 2s ease-in-out infinite;
+}
+
+@keyframes seatPulse {
+  0%, 100% { box-shadow: inset 0 0 0 2px var(--gold), 0 0 0 4px rgba(212,175,55,.30), 0 0 18px rgba(212,175,55,.38); }
+  50%      { box-shadow: inset 0 0 0 2px var(--gold), 0 0 0 6px rgba(212,175,55,.16), 0 0 30px rgba(212,175,55,.60); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ts.on .avatar { animation: none; }
+}
+
+/* The bubble always opens towards the middle of the table: hanging it above
+   every seat puts the side players' announcements on top of their neighbours,
+   and the top player's clean off the felt. */
+.ts-bubble {
+  position: absolute;
+  white-space: nowrap;
+  background: var(--gold);
+  color: #23180a;
+  font-size: clamp(.72rem, 1.5vmin, .92rem);
+  font-weight: 600;
+  padding: .26rem .6rem;
+  border-radius: 999px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .45);
+  z-index: 200;
+  pointer-events: none;
+}
+
+/* A small nib pointing back at the speaker. */
+.ts-bubble::after {
+  content: '';
+  position: absolute;
+  width: 7px; height: 7px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+
+.ts-bottom .ts-bubble { left: 50%; bottom: calc(100% + .35rem); transform: translateX(-50%); }
+.ts-bottom .ts-bubble::after { left: calc(50% - 3.5px); bottom: -3px; }
+
+.ts-top .ts-bubble { left: 50%; top: calc(100% + .35rem); transform: translateX(-50%); }
+.ts-top .ts-bubble::after { left: calc(50% - 3.5px); top: -3px; }
+
+.ts-left .ts-bubble { left: calc(100% + .3rem); top: 50%; transform: translateY(-50%); }
+.ts-left .ts-bubble::after { left: -3px; top: calc(50% - 3.5px); }
+
+.ts-right .ts-bubble { right: calc(100% + .3rem); top: 50%; transform: translateY(-50%); }
+.ts-right .ts-bubble::after { right: -3px; top: calc(50% - 3.5px); }
+
+.ts-bubble.peek { background: #123f30; color: var(--ink); border: 1px solid var(--gold-dim); font-weight: 500; }
+
+/* ── Turn clock ───────────────────────────────────────────────────────────── */
+/* Centred on the bottom edge of the avatar, not tucked into its corner: the
+   corner put it half under the name, and a countdown you have to hunt for is
+   not a countdown. */
+.ts-clock {
+  position: absolute;
+  left: 50%; bottom: -8px;
+  transform: translateX(-50%);
+  min-width: 2rem;
+  padding: .05rem .32rem;
+  border-radius: 999px;
+  background: #0b2f24;
+  border: 1.5px solid var(--gold);
+  color: var(--gold);
+  font-size: clamp(.82rem, 1.9vmin, 1.06rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  line-height: 1.25;
+  box-shadow: 0 0 0 2.5px #0b2f24, 0 3px 10px rgba(0, 0, 0, .55);
+}
+/* The last ten seconds are the only moment on the table worth a heartbeat. */
+.ts-clock.urgent {
+  background: #5a1d16;
+  border-color: var(--ko);
+  color: #ffd9d0;
+  animation: clockTick 1s ease-in-out infinite;
+}
+@keyframes clockTick {
+  0%, 100% { transform: translateX(-50%) scale(1); }
+  50%      { transform: translateX(-50%) scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ts-clock.urgent { animation: none; }
+}
+
+
+/* Closes a panel on any click outside it. Above the verdict modal, or a side
+   panel opened from on top of the recap could not be dismissed by clicking off
+   it — the recap's own backdrop swallowed the click. */
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 480;
+  background: rgba(0, 0, 0, .35);
+}
+
+/* ── Réactions ────────────────────────────────────────────────────────────── */
+/* The way in hangs off your own face rather than sitting in a corner of the
+   felt: it belongs to you, and it is where your eye already is. */
+.ts-react-btn {
+  position: absolute;
+  right: -3px; bottom: -3px;
+  width: calc(var(--avatar-size) * .34);
+  height: calc(var(--avatar-size) * .34);
+  min-width: 22px; min-height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--gold-dim);
+  background: #0b2f24;
+  color: var(--gold);
+  box-shadow: 0 0 0 2.5px #0b2f24, 0 2px 8px rgba(0, 0, 0, .55);
+  font-size: calc(var(--avatar-size) * .2);
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .55);
+  transition: transform .12s ease, border-color .12s ease, background .12s ease;
+}
+.ts-react-btn:hover  { border-color: var(--gold); background: #14523d; transform: scale(1.1); }
+.ts-react-btn:active { transform: scale(.94); }
+
+.react-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 540;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 .8rem max(1.2rem, env(safe-area-inset-bottom));
+  background: rgba(4, 22, 16, .5);
+}
+
+/* Four faces on a rail, thumb-high. Nothing to read while choosing: the point is
+   to answer a trick in one tap, and a grid you have to search is slower than
+   saying nothing at all. */
+.react-bar {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .5rem .6rem;
+  border-radius: 999px;
+  background: rgba(6, 32, 24, .96);
+  border: 1px solid var(--gold-dim);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .6);
+  backdrop-filter: blur(8px);
+  position: relative;
+}
+
+.react-pick {
+  flex: none;
+  width: clamp(52px, 13vmin, 76px);
+  height: clamp(52px, 13vmin, 76px);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  transition: background .12s ease, transform .12s ease;
+}
+.react-pick:hover  { background: rgba(212, 175, 55, .16); }
+.react-pick:active { transform: scale(.92); }
+
+/* CC BY asks for the credit to travel with the work; this is the one screen
+   where the work is on show. */
+.react-credit {
+  position: absolute;
+  left: 0; right: 0; bottom: calc(100% + .4rem);
+  text-align: center;
+  font-size: .62rem;
+  letter-spacing: .04em;
+  color: var(--ink-dim);
+  opacity: .65;
+}
+
+/* The lottie player fills whatever box it is handed. */
+.emoji { display: block; width: 100%; height: 100%; }
+.emoji svg { display: block; width: 100%; height: 100%; }
+
+/* Thrown next to a player's face for a couple of seconds, always towards the
+   middle of the table: straight up out of the top seat there is only the edge
+   of the screen, and the face came back cut in half. Measured against the disc
+   (its offset parent), so the four rules below are the same rule turned four
+   ways. Nothing here sets a transform: motion owns that property while the
+   thing pops in and out, so the centring is done with the offsets instead. */
+.ts-react {
+  position: absolute;
+  width: 115%;
+  height: 115%;
+  z-index: 210;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .5));
+}
+/* 90%, not 100%: a hair of overlap keeps the face and the emoji reading as one
+   thing rather than two objects that happen to be near each other. */
+.ts-bottom .ts-react { left: -7.5%; bottom: 90%; }
+.ts-top    .ts-react { left: -7.5%; top:    90%; }
+.ts-left   .ts-react { top:  -7.5%; left:   90%; }
+.ts-right  .ts-react { top:  -7.5%; right:  90%; }
+
+/* ── Consent buttons ──────────────────────────────────────────────────────── */
+.consent { display: flex; flex-direction: column; gap: .4rem; align-items: center; }
+.consent .btn { width: 100%; }
+.consent .btn.waiting { background: rgba(212,175,55,.22); color: var(--ink); border-color: var(--gold-dim); }
+
+.consent-undo { margin: 0; font-size: .78rem; color: var(--ink-dim); text-align: center; }
+.consent-who { display: flex; gap: .35rem; flex-wrap: wrap; justify-content: center; }
+
+.consent-avatar {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .18rem .5rem .18rem .18rem;
+  border-radius: 999px;
+  background: rgba(212, 175, 55, .14);
+  border: 1px solid var(--gold-dim);
+}
+.consent-avatar .avatar {
+  --avatar-size: 26px;
+  box-shadow: inset 0 0 0 1px var(--gold), 0 2px 6px rgba(0, 0, 0, .4);
+}
+.consent-name {
+  font-size: .74rem;
+  color: var(--ink);
+  max-width: 7rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Take banner ──────────────────────────────────────────────────────────── */
+/* The take decides the whole deal — it gets the middle of the screen and a size
+   nobody can miss, not a discreet strip near the top. */
+.take-banner {
+  position: absolute;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  text-align: center;
+  pointer-events: none;
+}
+.take-banner-inner {
+  background: rgba(6, 30, 22, .93);
+  border: 2px solid var(--gold);
+  border-radius: 20px;
+  padding: 1.1rem 2rem;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .6), 0 0 60px rgba(212, 175, 55, .18);
+  backdrop-filter: blur(6px);
+  max-width: min(90vw, 34rem);
+}
+.take-banner .who {
+  display: block;
+  font-size: clamp(1.4rem, 5vmin, 2.6rem);
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 1.15;
+}
+.take-banner .what {
+  display: block;
+  margin-top: .25rem;
+  font-size: clamp(1.05rem, 3.4vmin, 1.7rem);
+  color: var(--ink);
+}
+.take-banner .what em { font-style: normal; font-size: 1.25em; vertical-align: -.08em; }
+.take-banner .what em.red { color: #ff6b57; }
+
+

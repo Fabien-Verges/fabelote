@@ -1,0 +1,611 @@
+/* ── Room screen ──────────────────────────────────────────────────────────── */
+.room-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.room-head h1 { font-size: 1.5rem; }
+.room-sub { margin: .2rem 0 0; color: var(--ink-dim); font-size: .82rem; }
+
+/* Le code du salon vit maintenant dans la feuille « Le salon » — il était un
+   panneau à lui seul, posé entre le bouton de lancement et la table, pour un
+   geste qu'on fait une fois. */
+.code-label { font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-dim); }
+.code-value { font-size: 1.7rem; letter-spacing: .3em; color: var(--gold); font-weight: 700; }
+
+/* ── Avatars ──────────────────────────────────────────────────────────────── */
+/* The critters carry their own CSS keyframes (bob, blink, ear sway) inside each
+   SVG document, already guarded by prefers-reduced-motion. Everything here is
+   just the disc they sit on, plus our own selection feedback. */
+.avatar {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--avatar-size, 40px);
+  height: var(--avatar-size, 40px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #1d6b50 0%, #0b2f24 100%);
+  box-shadow: inset 0 0 0 1px rgba(212, 175, 55, .28);
+  overflow: hidden;
+}
+.avatar.sm { --avatar-size: 32px; }
+.avatar.lg { --avatar-size: 64px; }
+.avatar img { width: 118%; height: 118%; object-fit: contain; display: block; }
+.avatar.away { filter: grayscale(.8); opacity: .6; }
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* The chosen face, shown large. */
+.avatar-current {
+  position: relative;
+  flex: none;
+  width: clamp(72px, 18vw, 104px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  background: radial-gradient(circle at 50% 35%, #1d6b50 0%, #0b2f24 100%);
+  padding: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 0 4px rgba(212, 175, 55, .18), 0 8px 20px rgba(0, 0, 0, .4);
+  transition: transform .14s ease, box-shadow .14s ease;
+}
+.avatar-current img { width: 116%; height: 116%; display: block; }
+.avatar-current:hover { transform: translateY(-2px); box-shadow: 0 0 0 5px rgba(212,175,55,.3), 0 12px 26px rgba(0,0,0,.5); }
+
+.identity { display: flex; align-items: center; gap: .9rem; }
+.identity-name { flex: 1; min-width: 0; }
+
+/* ── Avatar modal ─────────────────────────────────────────────────────────── */
+.avatar-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 600;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(3, 16, 12, .72);
+  backdrop-filter: blur(4px);
+}
+
+.avatar-sheet {
+  width: min(34rem, 100%);
+  max-height: min(80vh, 40rem);
+  display: flex;
+  flex-direction: column;
+  background: rgba(8, 34, 25, .98);
+  border: 1px solid var(--gold-dim);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .6);
+  overflow: hidden;
+}
+
+.avatar-sheet-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .8rem 1rem .5rem;
+}
+
+.avatar-sheet-body {
+  overflow-y: auto;
+  /* Scrolls, but without the bar: a hundred and eight critters read as a wall
+     of faces, and a scrollbar cutting down the middle of it was the only hard
+     line in the panel. The three section headings say there is more below. */
+  scrollbar-width: none;              /* Firefox */
+  -ms-overflow-style: none;           /* legacy Edge */
+  /* Arrivé au bout, la feuille ne passe pas le geste au salon derrière elle. */
+  overscroll-behavior: contain;
+  /* Room for the lift-and-glow on the top row, which was being clipped. */
+  padding: .5rem 1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: .9rem;
+}
+.avatar-sheet-body::-webkit-scrollbar { width: 0; height: 0; }   /* Chrome, Safari */
+.avatar-sheet-body section { display: flex; flex-direction: column; gap: .45rem; }
+
+.avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: .45rem;
+  width: 100%;
+  padding: .3rem .1rem;
+}
+
+.avatar-option {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: radial-gradient(circle at 50% 35%, #1d6b50 0%, #0b2f24 100%);
+  padding: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  transition: transform .12s ease, border-color .12s ease;
+}
+.avatar-option img { width: 118%; height: 118%; display: block; }
+.avatar-option:hover { transform: translateY(-2px); border-color: var(--gold-dim); }
+.avatar-option.on {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, .22);
+  transform: translateY(-2px);
+}
+
+.btn.sm { padding: .4rem .7rem; font-size: .8rem; }
+
+/* The action bar of a Sheet: outside the scrolling body on purpose, so the
+   button that finishes the form can never be scrolled out of reach. */
+.sheet-foot {
+  flex: none;
+  display: flex;
+  gap: .5rem;
+  padding: .7rem 1rem;
+  padding-bottom: max(.7rem, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--felt-line);
+  background: rgba(6, 30, 22, .98);
+}
+.sheet-foot .btn { flex: 1; }
+
+
+/* ── Team picker ──────────────────────────────────────────────────────────── */
+.picker { display: flex; align-items: stretch; gap: .6rem; }
+.picker-col { flex: 1; display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
+.picker-col h3 { text-align: center; }
+
+/* The divider is the point: teams are (1st, 3rd) against (2nd, 4th), which no
+   flat list ever makes obvious. */
+.picker-vs {
+  flex: none;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, var(--gold-dim) 20%, var(--gold-dim) 80%, transparent);
+  position: relative;
+}
+.picker-vs span {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: #10412f;
+  border: 1px solid var(--gold-dim);
+  border-radius: 999px;
+  padding: .1rem .45rem;
+  font-size: .6rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.slot {
+  min-height: 4.1rem;
+  border: 1px dashed var(--felt-line);
+  border-radius: 12px;
+  padding: .35rem;
+  display: flex;
+  transition: border-color .12s ease, background .12s ease, transform .12s ease;
+}
+.slot:not(.empty) { border-style: solid; }
+.slot.empty { cursor: pointer; }
+.slot.empty:hover { border-color: var(--gold-dim); background: rgba(255,255,255,.04); }
+/* The seat a picked-up player is waiting to be dropped into, and the one they
+   were picked up from. */
+.slot.picked .slot-card {
+  border-color: var(--gold);
+  background: rgba(212, 175, 55, .2);
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, .35);
+}
+/* The slot a dragged avatar would land in. */
+.slot.target {
+  border-color: var(--gold);
+  border-style: solid;
+  background: rgba(212,175,55,.16);
+  transform: scale(1.03);
+}
+
+.slot-card {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  /* Overridden below where seats change hands by tapping instead. */
+  background: rgba(0,0,0,.28);
+  border: 1px solid var(--felt-line);
+  border-radius: 9px;
+  padding: .35rem .45rem;
+  min-width: 0;
+  cursor: grab;
+  touch-action: none;
+}
+.slot-card.you  { border-color: var(--gold); background: rgba(212,175,55,.12); }
+.slot-card.away { opacity: .6; }
+.slot-card .avatar { --avatar-size: 42px; }
+
+.slot-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  font-size: .88rem;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.slot-tags { display: flex; gap: .25rem; flex-wrap: wrap; }
+
+/* The little qualifiers on a seat and in the voice roster. There was never a
+   base rule for these — only `.tag.voice` — so "bot", "hôte", "toi" and
+   "absent" came out as bare italics that read as part of the name. */
+.tag {
+  font-style: normal;
+  font-size: .68rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: .02rem .34rem;
+  color: var(--ink-dim);
+  white-space: nowrap;
+}
+.tag.you  { color: var(--gold); }
+.tag.host { color: #8fb8e8; }
+.tag.bot  { color: #8fb8e8; }
+.tag.away { color: var(--ko); }
+.tag.lost { color: var(--warn); }
+
+.slot-remove {
+  flex: none;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--felt-line);
+  background: transparent;
+  color: var(--ko);
+  font-size: 1.1rem;
+  line-height: 1;
+}
+.slot-remove:hover:not(:disabled) { background: rgba(242,160,138,.16); }
+
+.slot-empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  color: var(--ink-dim);
+  padding: 0 .2rem;
+}
+.slot-plus {
+  width: 42px; height: 42px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px dashed var(--felt-line);
+  display: grid; place-items: center;
+  font-size: 1.1rem;
+}
+.slot-hint { flex: 1; font-size: .84rem; }
+.slot-bot {
+  flex: none;
+  background: none; border: 0;
+  font-size: 1.15rem;
+  filter: grayscale(.4);
+  padding: .2rem .35rem;
+  /* The return trip is a transition, not the animation played backwards: taking
+     the pointer away should settle, not replay. */
+  transition: filter .18s ease, transform .2s ease;
+}
+.slot-bot:hover:not(:disabled) { filter: none; }
+.slot-bot:active:not(:disabled) { transform: scale(.92); }
+
+/* Hover only where a pointer really hovers — on a touch screen the state sticks
+   after the tap and the robot would sit there nodding at nobody. */
+@media (hover: hover) {
+  .slot-bot:hover:not(:disabled) { animation: botWake .45s ease-out both; }
+}
+
+/* It wakes up: a look left, a look right, and it settles a little bigger. */
+@keyframes botWake {
+  0%   { transform: scale(1)    rotate(0deg); }
+  30%  { transform: scale(1.16) rotate(-10deg); }
+  58%  { transform: scale(1.16) rotate(8deg); }
+  80%  { transform: scale(1.13) rotate(-3deg); }
+  100% { transform: scale(1.12) rotate(0deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot-bot:hover:not(:disabled) { animation: none; transform: scale(1.12); }
+}
+
+
+/* ── Choisir le jeu ───────────────────────────────────────────────────────────
+   Six tuiles à plat plutôt qu'un bouton qui ouvre une feuille. Elles tiennent en
+   deux rangées sur un téléphone et en une ou deux ailleurs : `auto-fit` compte
+   les colonnes que la place permet, ce qui vaut aussi bien pour une fenêtre
+   étroite que pour la colonne de gauche d'un grand écran. */
+
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: .5rem;
+}
+
+.game-tile { position: relative; display: flex; }
+
+.game-pick {
+  flex: 1;
+  min-width: 0;
+  background: rgba(0, 0, 0, .25);
+  border: 1px solid var(--felt-line);
+  border-radius: 10px;
+  color: var(--ink);
+  padding: .6rem .7rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .1rem;
+  text-align: left;
+  transition: border-color .12s ease, background .12s ease;
+}
+.game-pick strong { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.game-pick small  { color: var(--ink-dim); font-size: .74rem; }
+.game-pick:hover:not(:disabled):not(.locked) { border-color: var(--gold-dim); background: rgba(0, 0, 0, .34); }
+.game-pick.on {
+  border-color: var(--gold);
+  background: rgba(212, 175, 55, .14);
+}
+/* Le jeu ne se change pas d'ici — mais on doit encore pouvoir LIRE lequel.
+   D'où une teinte plus sourde et non l'opacité d'un bouton désactivé, qui
+   effacerait aussi la tuile allumée. */
+.game-pick.locked { cursor: default; color: var(--ink-dim); }
+.game-pick.locked:not(.on) { opacity: .78; }
+
+/* Le « ? » d'une tuile, et celui de la ligne d'un salon à un seul jeu. Toujours
+   actif : lire les règles n'est pas choisir. */
+.tile-rules {
+  position: absolute;
+  top: .3rem; right: .3rem;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--felt-line);
+  background: rgba(0, 0, 0, .4);
+  color: var(--ink-dim);
+  font-size: .8rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  transition: color .12s ease, border-color .12s ease;
+}
+.tile-rules:hover { color: var(--gold); border-color: var(--gold-dim); }
+
+.game-current {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0 0 .6rem;
+  font-weight: 600;
+}
+.game-current .tile-rules { position: static; margin-left: auto; }
+
+.game-icon { font-size: 1.35rem; line-height: 1; }
+
+.choice-title {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-weight: 600;
+}
+.choice-title + small { color: var(--ink-dim); font-size: .78rem; font-weight: 400; }
+
+/* ── Une table sans équipes ───────────────────────────────────────────────────
+   Président, tamalou, poker : une seule liste. En deux colonnes sur grand écran,
+   sans quoi huit sièges font huit écrans à faire défiler. */
+/* `auto-fit` plutôt qu'une requête sur la largeur de la FENÊTRE : depuis que le
+   salon a deux colonnes, une fenêtre large ne veut plus dire une liste large, et
+   huit sièges de poker dans une demi-page se seraient serrés à deux par rangée
+   de 200 px. Là, la liste compte la place qu'elle a. */
+.picker.solo .picker-col {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: .5rem;
+}
+.picker.solo .picker-col h3 { grid-column: 1 / -1; }
+
+/* ── Les règles, et la page « À propos » ──────────────────────────────────── */
+
+.rules h3 {
+  margin: 1.1rem 0 .35rem;
+  font-size: .95rem;
+  color: var(--gold);
+}
+.rules h3:first-child { margin-top: 0; }
+.rules p  { margin: .35rem 0; line-height: 1.5; }
+.rules ul { margin: .35rem 0; padding-left: 1.1rem; line-height: 1.5; }
+.rules li { margin: .3rem 0; }
+
+.rules-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: .5rem 0;
+  font-size: .85rem;
+}
+.rules-table th,
+.rules-table td {
+  padding: .3rem .5rem;
+  text-align: left;
+  border-bottom: 1px solid rgba(212,175,55,.14);
+}
+.rules-table thead th { color: var(--ink-dim); font-weight: 500; }
+.rules-table tbody th { font-weight: 600; white-space: nowrap; }
+
+.credits { margin: 0; }
+.credit  { padding: .55rem 0; border-bottom: 1px solid rgba(212,175,55,.12); }
+.credit:last-child { border-bottom: 0; }
+.credit dt { font-weight: 600; }
+.credit dd { margin: .15rem 0 0; color: var(--ink-dim); font-size: .85rem; line-height: 1.45; }
+.credit a  { color: var(--gold); }
+
+.about-link {
+  display: block;
+  margin: 1.2rem auto .4rem;
+  color: var(--ink-dim);
+  font-size: .8rem;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.about-link:hover { color: var(--gold); }
+
+/* ── Le salon, en deux colonnes ───────────────────────────────────────────────
+   Sous 56rem tout est comme avant : une colonne de panneaux, l'ordre du DOM.
+   Au-dessus, la page s'élargit et se coupe en deux — le jeu à gauche, la table
+   à droite — pour que le choix du jeu et le choix des places soient VISIBLES
+   ENSEMBLE. Ils se commandent l'un l'autre : le jeu décide du nombre de chaises
+   et des équipes, et jusqu'ici il fallait faire défiler de l'un à l'autre pour
+   voir ce que l'on venait de changer.
+
+   `.start-bar` reste hors de cette grille, enfant direct du défileur : dans une
+   colonne, elle ne collerait que tant que sa colonne est à l'écran. */
+.room-cols { display: flex; flex-direction: column; gap: 1rem; }
+.room-col  { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+
+@media (min-width: 56rem) {
+  /* Seul le salon s'élargit : l'accueil et « À propos » sont des colonnes de
+     lecture, et une ligne de texte de mille pixels ne se lit pas. */
+  .screen.room { max-width: 1040px; }
+
+  .room-cols {
+    display: grid;
+    /* La table est la plus large des deux : elle porte des avatars, des noms et
+       des étiquettes, là où une tuile de jeu tient en trois mots. `minmax(0,…)`
+       parce que sans lui un nom long empêche la colonne de rétrécir. */
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: start;
+    align-content: start;
+  }
+
+  /* Il ne reste qu'une colonne — une donne en pause a rangé le sélecteur de jeu.
+     La page entière revient alors à sa largeur de lecture (`.narrow`), sinon le
+     panneau de la partie en pause s'étalait sur mille pixels au-dessus d'une
+     colonne de six cents. */
+  .room-cols.single { grid-template-columns: minmax(0, 1fr); }
+  .screen.room.narrow { max-width: 640px; }
+}
+
+/* Le nom du salon cède la place aux boutons, il ne les pousse pas dehors. */
+.room-title { min-width: 0; }
+.room-title h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── Les portes du salon ──────────────────────────────────────────────────────
+   Le même bouton à deux endroits selon l'appareil, rendu deux fois et affiché
+   une : un composant qui interroge la largeur clignote à chaque
+   redimensionnement, la feuille de style non. */
+.room-bar { display: none; }
+
+@media (max-width: 36rem) {
+  .room-menu-btn { display: none; }
+
+  /* La place que la barre prend au bas du défileur, sans quoi elle recouvrirait
+     le dernier panneau. Une seule règle : `.screen.room` l'emporte sur les deux
+     déclarations de `.screen` (base.css et mobile.css), quelle que soit celle
+     qui vient en dernier. */
+  .screen.room { padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
+
+  .room-bar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 40;                       /* au-dessus des panneaux, sous les toasts */
+    display: flex;
+    gap: .5rem;
+    padding: .5rem .85rem max(.5rem, env(safe-area-inset-bottom));
+    background: rgba(6, 30, 22, .96);
+    backdrop-filter: blur(6px);
+    border-top: 1px solid var(--felt-line);
+  }
+  .room-bar .btn { flex: 1; min-height: 48px; }
+}
+
+/* ── Placer les joueurs ───────────────────────────────────────────────────────
+   La ligne d'aide dit tour à tour ce qu'on peut faire et qui l'on tient. Sa
+   hauteur est figée : passer d'une ligne à deux en plein geste décalerait les
+   sièges que l'on vise. */
+.seat-hint { min-block-size: 2.2em; }
+
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--gold);
+  text-decoration: underline;
+  font: inherit;
+}
+
+.seat-swap { align-self: center; }
+
+/* Un siège qu'on peut viser en ce moment : il s'annonce avant d'être touché,
+   plutôt qu'au moment où le doigt passe dessus. */
+.slot.reachable { border-color: var(--gold-dim); border-style: dashed; }
+
+/* Ce que la touche ferait ici. Le serveur échange les deux occupants ; le taire
+   faisait déplacer quelqu'un d'autre sans l'avoir demandé. */
+.slot-swaphint {
+  flex: none;
+  font-style: normal;
+  font-size: .68rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+/* ── Le menu du salon ─────────────────────────────────────────────────────── */
+.menu-list { display: flex; flex-direction: column; gap: .7rem; }
+.menu-code {
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+  background: rgba(0, 0, 0, .3);
+  border: 1px solid var(--felt-line);
+  border-radius: 12px;
+  padding: .8rem;
+}
+.menu-code .code-value { line-height: 1.1; }
+.menu-quit { color: var(--ko); }
+
+/* Qui vous êtes, dans la feuille du salon. Même forme qu'à l'accueil — un
+   visage et un champ côte à côte — mais séparée du reste par un trait : ce bloc
+   ne parle pas du salon, il parle de vous. */
+.menu-identity {
+  padding-bottom: .9rem;
+  border-bottom: 1px solid var(--felt-line);
+}
+.menu-identity .avatar-current { width: clamp(64px, 16vw, 84px); }
+
+/* ── Ceux qui attendent une place ─────────────────────────────────────────────
+   Des pastilles plutôt qu'une liste : ils ne sont pas à la table, et leur
+   donner la même forme que les sièges laisserait croire qu'ils y jouent. */
+.watchers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+
+.watcher {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .25rem .6rem .25rem .25rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .28);
+  border: 1px solid var(--felt-line);
+  font-size: .9rem;
+}
+.watcher.you { border-color: var(--gold); background: rgba(212, 175, 55, .12); }
+.watcher .avatar { --avatar-size: 26px; }

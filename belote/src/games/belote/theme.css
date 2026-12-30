@@ -1,0 +1,16 @@
+/* ── Le thème de la belote ────────────────────────────────────────────────────
+ * Vide, et c'est le but : les valeurs par défaut de :root SONT celles de la
+ * belote, reprises telles quelles de ce qui était écrit en dur dans .felt. Le
+ * tapis est donc prouvablement identique à ce qu'il était avant la découpe.
+ *
+ * Règle de ce dossier, vérifiée au build par scripts/check-theme.mjs : chaque
+ * sélecteur d'un games/<id>/theme.css doit commencer par .game-<id>. C'est ce
+ * contrôle qui fait de « modifier la coinche ne peut pas casser la belote » une
+ * garantie plutôt qu'une intention.
+ *
+ * .game-belote existe sur la div racine du board, prête pour le jour où la
+ * belote voudra autre chose que le défaut. */
+
+.game-belote {
+  /* rien pour l'instant */
+}

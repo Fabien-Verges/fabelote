@@ -1,0 +1,7 @@
+node_modules
+dist
+.env
+data
+*.log
+data-golden/
+data-check/

@@ -1,0 +1,341 @@
+/* ── Le thème du poker ────────────────────────────────────────────────────────
+ * Un vert profond, franchement plus sombre que celui de la belote : c'est le
+ * feutre d'un casino, pas celui d'une table de cuisine. Cinquième couleur du
+ * salon. */
+
+.game-poker {
+  --felt-a: #123c30;
+  --felt-b: #0a2620;
+  --felt-c: #051612;
+  --felt-edge: rgba(198, 160, 90, .3);
+  --gold: #d8b26a;
+  --gold-dim: #8e7644;
+}
+
+/* La taille du badge, dictée par la géométrie plutôt que par un `9vmin` que la
+   géométrie ne peut pas voir. Le tapis pose `--seat-avatar` en ligne ; le repli
+   n'existe que pour le premier rendu, avant la première mesure. */
+.game-poker .felt .ts { --avatar-size: var(--seat-avatar, 64px); }
+
+/* ── Le pot, au milieu ────────────────────────────────────────────────────── */
+
+.game-poker .pot {
+  position: absolute;
+  z-index: 100;
+  transform: translate(-50%, -50%);
+  padding: .2rem .7rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .55);
+  border: 1px solid var(--felt-edge);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.game-poker .pot strong { color: var(--gold); }
+.game-poker .pot small { color: var(--ink-dim); margin-left: .35rem; }
+
+/* ── Les jetons ────────────────────────────────────────────────────────────── */
+
+/* Une jante de jeton, dessinée plutôt qu'imagée : elle doit rester nette à
+   n'importe quelle taille, et un PNG ne le fait pas.
+
+   Dessinée en CSS et non en SVG, et ce qui tranche est le nombre de nœuds : une
+   table de huit porte une soixantaine de disques à l'écran en même temps.
+   Autant de fonds composés se peignent pour rien ; autant de documents SVG, non.
+
+   Trois couches, la première peinte au-dessus : la lumière, la face qui couvre
+   le milieu des encoches, puis la jante elle-même. L'ombre portée est une
+   `box-shadow` et JAMAIS un `filter: drop-shadow` — trente-trois millisecondes
+   par image, mesurées ailleurs dans cette feuille, et c'est ici qu'on les
+   paierait soixante fois. */
+.game-poker .pk-chip {
+  position: absolute;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 42% 34%, rgba(255, 255, 255, .22), rgba(0, 0, 0, .30) 70%),
+    radial-gradient(circle, var(--chip-face) 0 56%, rgba(0, 0, 0, 0) 56%),
+    repeating-conic-gradient(var(--chip-edge) 0 22.5deg, var(--chip-body) 0 45deg);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .55), 0 1px 2px rgba(0, 0, 0, .5);
+}
+
+/* Le jeu de casino standard, et c'est tout l'intérêt : qui a déjà approché une
+   vraie table lit la pile sans lire le chiffre. */
+.game-poker .pk-chip[data-d="1000"] { --chip-body: #d8b26a; --chip-edge: #f2e0b4; --chip-face: #c0964a; }
+.game-poker .pk-chip[data-d="500"]  { --chip-body: #6b4a86; --chip-edge: #ab8ec6; --chip-face: #553a6c; }
+.game-poker .pk-chip[data-d="100"]  { --chip-body: #23232b; --chip-edge: #5a5a66; --chip-face: #17171d; }
+.game-poker .pk-chip[data-d="25"]   { --chip-body: #1f7a5a; --chip-edge: #56c69a; --chip-face: #166046; }
+.game-poker .pk-chip[data-d="5"]    { --chip-body: #7a2230; --chip-edge: #c46372; --chip-face: #611a26; }
+.game-poker .pk-chip[data-d="1"]    { --chip-body: #cfc6b4; --chip-edge: #f4efe3; --chip-face: #b3a992; }
+
+/* Une pile posée sur le feutre. Pas de `translate(-50%, -50%)` ici : motion
+   réécrit `transform` et l'écraserait, et la pile d'un siège de droite partirait
+   hors de l'écran sur un téléphone. Le centrage se fait en JS, comme pour une
+   carte. */
+.game-poker .pk-pile {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 112;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+/* Une colonne. Les disques y sont posés en absolu, calés sur son bas. */
+.game-poker .pk-col { position: relative; flex: none; }
+
+/* Le chiffre, calé à droite de la colonne : c'est lui qui dit COMBIEN, la pile
+   ne disant que « beaucoup » ou « peu ». */
+.game-poker .pk-figure {
+  flex: none;
+  font-size: .72rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .85);
+  white-space: nowrap;
+}
+
+/* Les jetons dans la pastille de tapis : posés à plat et recouverts, parce que
+   la place à côté d'un visage est une bande et non une colonne. */
+.game-poker .pk-marks {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+  flex: none;
+}
+.game-poker .pk-marks.before { margin-right: .28rem; }
+.game-poker .pk-marks.after  { margin-left:  .28rem; }
+
+/* La pastille est ancrée par son bord INTÉRIEUR, celui qui touche le visage :
+   elle ne grandit donc que vers le dehors quand elle gagne des jetons, et le
+   chiffre ne glisse jamais sous le badge. */
+.game-poker .seat-tag.to-left  { transform: translate(-100%, -50%); }
+.game-poker .seat-tag.to-right { transform: translate(0, -50%); }
+
+/* Un tas immobile, dans une feuille. */
+.game-poker .pk-mound {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+  flex: none;
+}
+
+/* Recentrer la bulle d'un siège. Le CSS commun la centre avec
+   `translateX(-50%)`, que l'animation d'entrée de motion écrase en réécrivant
+   `transform` : elle part donc du milieu du badge VERS LA DROITE et, pour le
+   siège de droite d'un téléphone, sort de l'écran. Centrée ici sans transform,
+   et ici seulement — le même défaut existe sur les autres tapis, et la belote
+   ne doit pas bouger. */
+.game-poker .ts-bubble {
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: fit-content;
+}
+
+/* ── L'état d'un joueur ───────────────────────────────────────────────────── */
+
+/* Au-dessus du badge (`.ts` est à 220) : la pastille mord volontairement sur le
+   bord du disque quand l'avatar est grand, et dessous elle y disparaissait. */
+.game-poker .seat-tag {
+  position: absolute;
+  z-index: 230;
+  transform: translate(-50%, -50%);
+  /* En ligne souple, pour que les jetons et le chiffre se centrent l'un sur
+     l'autre quelle que soit la taille des disques. */
+  display: inline-flex;
+  align-items: center;
+  padding: .05rem .4rem;
+  border-radius: 999px;
+  font-size: .6rem;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  background: rgba(0, 0, 0, .6);
+  border: 1px solid var(--felt-edge);
+  color: var(--ink-dim);
+}
+.game-poker .seat-tag.stack  { color: var(--gold); font-variant-numeric: tabular-nums; }
+.game-poker .seat-tag.out    { background: rgba(90, 20, 20, .8); color: #f4c4c4; }
+.game-poker .seat-tag.allin  { background: rgba(120, 90, 30, .85); color: #ffe9b0; }
+
+/* ── Le bouton et les blindes ──────────────────────────────────────────────── */
+/* Le donneur était marqué par le paquet dans le coin du visage, la convention
+   des cinq autres tapis. Au poker le bouton est un OBJET — un disque qu'on
+   pousse d'un siège à l'autre à chaque main — et les deux blindes, que rien
+   n'indiquait, comptent autant que lui : on ne parle pas de la même façon selon
+   qu'on est sous le canon ou qu'on ferme le tour. Trois marqueurs de la même
+   famille, donc, et le paquet disparaît d'ici seulement. */
+.game-poker .pk-mark {
+  position: absolute;
+  z-index: 232;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.15rem;
+  padding: .02rem .22rem;
+  border-radius: 999px;
+  font-size: .52rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  line-height: 1.5;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .6);
+}
+/* Le bouton porte la couleur de la maison : c'est lui qui mène la table. */
+.game-poker .pk-mark.d  { background: var(--gold); color: #101010; }
+/* Les blindes sont des mises forcées, pas un privilège : plus sourdes, et la
+   grosse un cran au-dessus de la petite. */
+.game-poker .pk-mark.sb { background: rgba(0, 0, 0, .72); color: var(--ink-dim); border: 1px solid var(--gold-dim); }
+.game-poker .pk-mark.bb { background: rgba(0, 0, 0, .72); color: var(--gold); border: 1px solid var(--gold); }
+
+/* ── Le récap ─────────────────────────────────────────────────────────────── */
+/* Des largeurs FIXES et pas de retour à la ligne : deux cartes empilées l'une
+   sous l'autre dans une cellule ne se lisent plus comme une main. */
+
+.game-poker .recap-board {
+  display: flex;
+  justify-content: center;
+  gap: .2rem;
+}
+.game-poker .recap-board svg { width: 2rem; height: auto; flex: none; }
+
+.game-poker .recap-hole { display: inline-flex; gap: .15rem; }
+.game-poker .recap-hole svg { width: 1.7rem; height: auto; flex: none; }
+
+/* Le tableau n'avait AUCUNE règle de base — ni ici, ni dans la feuille commune :
+   ni largeur, ni séparateurs, ni chiffres alignés, et les classes `.pts`, `.me`
+   et `.faint` que le tapis émet ne menaient nulle part. Le tarot et le président
+   les définissent ; le poker s'en passait, et son récap comme son classement de
+   tournoi s'affichaient avec les défauts du navigateur. */
+.game-poker .standings { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.game-poker .standings td { padding: .28rem .2rem; border-bottom: 1px solid rgba(198, 160, 90, .14); }
+.game-poker .standings tr:last-child td { border-bottom: 0; }
+.game-poker .standings .pts { text-align: right; font-variant-numeric: tabular-nums; }
+.game-poker .standings .pts.faint { color: var(--ink-dim); }
+.game-poker .standings .me td { color: #fff; font-weight: 600; }
+.game-poker .standings td { vertical-align: middle; }
+.game-poker .standings td:nth-child(2) { width: 1%; white-space: nowrap; }
+
+/* ── Les pots, au récap ────────────────────────────────────────────────────── */
+/* Le serveur envoyait déjà le détail des pots et de leurs gagnants ; personne ne
+   l'affichait. Un joueur qui remporte un pot annexe ne voyait qu'un solde, sans
+   rien pour l'expliquer — alors que les règles y consacrent une section. */
+.game-poker .pot-list {
+  display: flex;
+  flex-direction: column;
+  gap: .3rem;
+  margin: .1rem 0 .6rem;
+}
+.game-poker .pot-row {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .25rem .5rem;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, .28);
+  border: 1px solid rgba(198, 160, 90, .16);
+}
+.game-poker .pot-row .pot-name { color: var(--ink-dim); font-size: .78rem; }
+.game-poker .pot-row .pot-sum {
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  margin-left: auto;
+}
+.game-poker .pot-row .pot-who { font-size: .82rem; }
+
+/* ── La barre d'action ────────────────────────────────────────────────────── */
+
+/* Le panneau d'action FLOTTE au-dessus du feutre, calé juste au-dessus de vos
+   deux cartes. Le placement vient de `.bid`, partagé avec les cinq autres tapis.
+
+   C'était une barre sous le tapis, à hauteur réservée pour qu'elle ne le fasse
+   pas glisser. Elle ne le faisait plus glisser, mais elle lui prenait toujours
+   quatre-vingt-treize pixels en permanence sur un téléphone — un huitième de la
+   table, pour trois boutons. */
+.game-poker { --prompt-bg: rgba(6, 30, 24, .95); }
+
+.game-poker .act-bar {
+  width: min(28rem, calc(100% - 1.4rem));
+  gap: .45rem;
+}
+
+.game-poker .act-hint {
+  margin: 0;
+  text-align: center;
+  font-size: .85rem;
+  color: var(--ink-dim);
+}
+
+.game-poker .act-row {
+  display: flex;
+  justify-content: center;
+  gap: .45rem;
+  flex-wrap: wrap;
+}
+
+.game-poker .act-row .btn { min-width: 5.5rem; }
+
+/* Les paliers de relance : une feuille POSÉE SUR LE TAPIS, pas une deuxième
+   rangée dans la barre.
+ *
+ * Deux raisons, et la seconde n'est pas une affaire de goût. D'abord ce sont des
+ * boutons et non un curseur — un curseur au pouce, sur un téléphone, est le
+ * meilleur moyen de miser son tapis par accident. Ensuite la barre doit garder
+ * une hauteur CONSTANTE : le tapis prend ce qu'elle laisse, et une barre qui
+ * grandit fait glisser toute la table, sièges compris, à chaque fois que c'est
+ * à vous. */
+.game-poker .raise-sheet {
+  position: absolute;
+  left: .5rem;
+  right: .5rem;
+  /* Trois paliers étalés sur un tapis d'ordinateur donnent des boutons d'un
+     tiers d'écran, qu'on lit moins bien qu'un bloc compact au milieu. */
+  max-width: 34rem;
+  margin-inline: auto;
+  /* `bottom` est posé en ligne : la feuille s'arrête juste au-dessus de vos
+     cartes, dont la hauteur n'est connue que de la géométrie. */
+  z-index: 500;
+  padding: .7rem;
+  border-radius: var(--radius);
+  background: rgba(8, 34, 26, .97);
+  border: 1px solid var(--gold-dim);
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, .5);
+  display: flex;
+  flex-direction: column;
+  gap: .55rem;
+}
+.game-poker .raise-sheet h3 {
+  margin: 0;
+  text-align: center;
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+.game-poker .raise-row { display: flex; gap: .45rem; }
+.game-poker .raise-row .choice {
+  flex: 1 1 0;
+  min-width: 3.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+
+@media (max-width: 36rem) {
+  /* Le bandeau des blindes se resserre : à huit sur un téléphone, chaque
+     millimètre qu'il prend en haut à droite est un badge de moins qui tient. */
+  .game-poker .score { padding: .2rem .5rem; }
+  .game-poker .score-row { gap: .5rem; }
+  .game-poker .score-side em { font-size: .58rem; }
+  .game-poker .score-side strong { font-size: .95rem; }
+
+  .game-poker .act-row .btn { min-width: 4.6rem; padding: .6rem .5rem; }
+  .game-poker .raise-row .choice { min-width: 3rem; padding: .55rem .3rem; }
+}

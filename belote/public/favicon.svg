@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Two cards leaning on green felt: a belote in one glyph. -->
+  <rect width="64" height="64" rx="14" fill="#0d3b2e"/>
+  <g transform="rotate(-14 26 36)">
+    <rect x="12" y="16" width="26" height="36" rx="4" fill="#fdfcf8" stroke="#c9c2b1" stroke-width="1.5"/>
+    <path d="M25 24c4 5 8 7 8 11a4.4 4.4 0 0 1-6.6 3.8L28 44h-6l1.6-5.2A4.4 4.4 0 0 1 17 35c0-4 4-6 8-11z" fill="#1b1b1b"/>
+  </g>
+  <g transform="rotate(12 40 34)">
+    <rect x="28" y="12" width="26" height="36" rx="4" fill="#fdfcf8" stroke="#c9c2b1" stroke-width="1.5"/>
+    <path d="M41 40c-6-5-9-8-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 4-3 7-9 12z" fill="#b3261e"/>
+  </g>
+</svg>

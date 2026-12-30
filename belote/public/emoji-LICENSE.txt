@@ -1,0 +1,15 @@
+Réactions animées — Noto Animated Emoji
+=======================================
+
+Fichiers : public/emoji/1f602.json (rire), 1f62d.json (pleurs),
+           1f621.json (colère), 1f389.json (tada)
+
+Source  : Google — Noto Animated Emoji
+          https://googlefonts.github.io/noto-emoji-animation/
+Licence : Creative Commons Attribution 4.0 International (CC BY 4.0)
+          https://creativecommons.org/licenses/by/4.0/
+
+Ces animations sont redistribuées telles quelles, au format Lottie JSON.
+La licence CC BY 4.0 autorise cette redistribution, y compris commerciale et
+modifiée, à condition de créditer l'auteur — ce que fait ce fichier, et ce que
+rappelle également le pied du sélecteur de réactions dans le jeu.

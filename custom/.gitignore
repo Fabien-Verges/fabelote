@@ -1,0 +1,4 @@
+# Vos images : le dos des cartes, par exemple. Voir CARD_BACK dans le .env.
+# Ce que vous déposez ici reste chez vous.
+*
+!.gitignore

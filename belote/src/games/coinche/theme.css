@@ -1,0 +1,102 @@
+/* ── Le thème de la coinche ───────────────────────────────────────────────────
+ * Un tapis bleu ardoise plutôt que vert : deux jeux qui se ressemblent autant
+ * doivent se distinguer au premier coup d'œil, sans quoi on croit s'être trompé
+ * de salon. Les cartes, elles, sont les mêmes — c'est le même paquet de 32.
+ *
+ * Chaque sélecteur commence par .game-coinche, et scripts/check-theme.mjs fait
+ * échouer le build sinon : c'est ce contrôle qui garantit qu'un réglage ici ne
+ * peut pas repeindre le tapis de la belote. */
+
+.game-coinche {
+  --felt-a: #1d5f7a;
+  --felt-b: #103c52;
+  --felt-c: #0a2735;
+  --felt-edge: rgba(180, 205, 225, .24);
+  --felt-weave-light: rgba(255, 255, 255, .04);
+  --felt-weave-dark:  rgba(0, 0, 0, .06);
+  --gold: #cbd8e6;
+  --gold-dim: #7f95a8;
+}
+
+/* Le contrat en cours, en haut du tapis : c'est l'information qui manque le
+   plus quand on revient d'une seconde d'inattention. */
+.game-coinche .contract-badge {
+  position: absolute;
+  top: .5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 220;
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .3rem .7rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .5);
+  border: 1px solid var(--felt-edge);
+  font-size: .82rem;
+  white-space: nowrap;
+}
+
+.game-coinche .contract-badge strong { color: var(--ink); }
+.game-coinche .contract-badge .mult {
+  color: #f0c674;
+  font-weight: 700;
+}
+
+/* ── Le panneau d'enchères ────────────────────────────────────────────────────
+ * Il FLOTTE au-dessus du feutre, calé juste au-dessus de vos huit cartes — la
+ * mise en page et le comportement viennent de `.bid`, partagé avec la belote et
+ * les quatre autres tapis (styles/panels.css). Il n'y a ici que ce qui n'est
+ * qu'à la coinche.
+ *
+ * C'était une barre sous le tapis. Annoncer se fait en regardant ses cartes, et
+ * une barre qui prend sa hauteur sur le feutre coûte justement ce qu'on regarde.
+ *
+ * Deux temps — d'abord le palier, ensuite le contrat. Une grille de neuf
+ * paliers × six contrats serait inutilisable sur téléphone, et même sur grand
+ * écran elle ne dirait pas ce qu'on est en train de faire. */
+
+.game-coinche { --prompt-bg: rgba(6, 32, 44, .95); }
+
+.game-coinche .bid-bar.waiting { padding: .45rem .7rem; }
+.game-coinche .bid-bar.waiting .hint { margin: 0; text-align: center; }
+
+.game-coinche .bid-values {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: .35rem;
+}
+
+/* Sur un tapis étroit, cinq colonnes rendent les nombres illisibles. */
+.game-coinche .bid-values.narrow { grid-template-columns: repeat(4, 1fr); }
+
+.game-coinche .bid-values .choice { padding: .45rem .2rem; }
+
+.game-coinche .bid-atouts {
+  display: flex;
+  justify-content: center;
+  gap: .4rem;
+  flex-wrap: wrap;
+}
+
+/* Assez grand pour être touché du pouce : 44 px est le minimum praticable. */
+.game-coinche .bid-atouts .choice.atout {
+  min-width: 3rem;
+  min-height: 2.9rem;
+  font-size: 1.35rem;
+  line-height: 1;
+  padding: .4rem .5rem;
+}
+
+.game-coinche .bid-atouts .choice.atout.red { color: #e8737f; }
+
+.game-coinche .bid-actions {
+  display: flex;
+  justify-content: center;
+  gap: .5rem;
+}
+
+@media (max-width: 30rem) {
+  .game-coinche .bid-values { grid-template-columns: repeat(4, 1fr); }
+  .game-coinche .bid-atouts .choice.atout { min-width: 2.6rem; font-size: 1.2rem; }
+}

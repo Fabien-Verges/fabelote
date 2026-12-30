@@ -1,0 +1,22 @@
+/* ── Stylesheet ───────────────────────────────────────────────────────────────
+ * One file per region, imported in the ORDER THE CASCADE EXPECTS. These are
+ * contiguous slices of what used to be a single 2234-line index.css: nothing
+ * was reordered, because two rules of equal specificity are settled by which
+ * one comes last, and reshuffling would have quietly changed that.
+ *
+ * mobile.css stays last for the same reason — it is a pile of overrides.
+ *
+ * Vite inlines these at build time, so the emitted bundle is unchanged.
+ * ─────────────────────────────────────────────────────────────────────────── */
+
+@import './base.css';
+@import './home.css';
+@import './controls.css';
+@import './lobby.css';
+@import './room.css';
+@import './table.css';
+@import './panels.css';
+@import './chrome.css';
+@import './voice.css';
+@import './paused.css';
+@import './mobile.css';

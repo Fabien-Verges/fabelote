@@ -1,0 +1,124 @@
+/* ── Home ─────────────────────────────────────────────────────────────────── */
+/* Pas de `position: relative` ici. Elle avait la même spécificité que `.screen`
+   et venait après elle : elle rendait donc l'accueil STATIQUE dans le flux, au
+   lieu de le laisser être son propre défileur comme tous les autres écrans. La
+   page débordait alors sous la fenêtre sans jamais défiler — et comme `.screen`
+   porte `overscroll-behavior-y: contain`, la molette posée sur la colonne ne
+   remontait même pas au document : on ne pouvait faire défiler qu'en visant à
+   côté de la colonne. Les deux éléments qu'elle semblait ancrer (`.felt-glow`,
+   `.felt-card`) le sont en réalité par `.felt-bg`, qui est fixe. */
+
+/* ── The felt behind the panels ───────────────────────────────────────────── */
+/* Two lights and a wandering pack. Everything animates transform and opacity
+   only: this runs behind every other screen and must never cost a repaint. */
+.felt-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  /* Its own compositor layer. The glows and the drifting pack already animate
+     transforms; promoting the container keeps the whole backdrop off the
+     repaint path of anything scrolling in front of it. */
+  transform: translateZ(0);
+}
+
+.felt-glow {
+  position: absolute;
+  width: 78vmax;
+  height: 78vmax;
+  border-radius: 50%;
+  /* A gradient that fades to nothing rather than a blur filter: same softness,
+     none of the cost on a phone. */
+  animation: felt-glow-drift 34s ease-in-out infinite alternate;
+  /* Translate only. Scaling an 800-pixel gradient re-rasterises it every frame,
+     and measured against the same page without it, that alone took the home
+     screen from 60 fps to 20. */
+}
+.felt-glow.warm {
+  left: -14vmax; top: -26vmax;
+  background: radial-gradient(circle, rgba(212, 175, 55, .13) 0%, rgba(212, 175, 55, 0) 66%);
+}
+.felt-glow.cool {
+  right: -22vmax; bottom: -30vmax;
+  left: auto; top: auto;
+  background: radial-gradient(circle, rgba(110, 231, 168, .10) 0%, rgba(110, 231, 168, 0) 64%);
+  animation-duration: 47s;
+  animation-delay: -18s;
+}
+
+@keyframes felt-glow-drift {
+  from { transform: translate3d(-7vmin, -5vmin, 0); }
+  to   { transform: translate3d(9vmin, 7vmin, 0); }
+}
+
+/* Une carte du fond. UN seul élément et UNE seule animation : elle apparaît,
+   dérive en tournant, s'efface. Il y en avait trois emboîtés — la parallaxe
+   dehors, la dérive au milieu, le retournement dedans — parce que trois choses
+   voulaient chacune leur transform. Il n'en reste qu'une. */
+.felt-card {
+  position: absolute;
+  width: min(var(--w), 23vmin);
+  height: calc(min(var(--w), 23vmin) * 1.447);
+  border-radius: 7%;
+  overflow: hidden;
+  /* Pas de `filter` ici, délibérément. Une drop-shadow sur huit cartes dérivant
+     au-dessus d'un dégradé mobile coûtait 33 ms par image — mesuré contre la
+     même page sans la règle. Le relief vient d'une box-shadow, qui, elle, se
+     compose gratuitement. */
+  box-shadow: 0 16px 30px rgba(0, 0, 0, .45);
+  /* L'état au repos, celui qu'on voit quand l'animation est coupée : posée,
+     visible, immobile. Sans lui, « animation: none » laisserait une carte à
+     l'opacité 0 de sa première image, c'est-à-dire rien du tout. */
+  opacity: var(--fade);
+  transform: rotate(var(--r0));
+  animation-name: felt-card-life;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+/* Le dos du paquet peint son motif en `fill: inherit` : la couleur vient d'ici
+   plutôt que du sprite. Un ton plus clair que le bordeaux de la maison, exprès :
+   à un quart d'opacité sur du vert, #8b2635 vire au gris. */
+.felt-card svg { width: 100%; height: 100%; display: block; fill: #b03546; }
+
+/* Une vie entière en une règle : elle surgit, traverse, s'en va.
+   Les fondus sont serrés aux deux bouts et la dérive court d'un bout à l'autre,
+   si bien qu'une carte est déjà en mouvement quand on commence à la voir — elle
+   PASSE, elle ne s'allume pas puis s'éteint sur place. */
+@keyframes felt-card-life {
+  0% {
+    opacity: 0;
+    transform: translate3d(calc(var(--dx) * -.5), calc(var(--dy) * -.5), 0)
+               rotate(var(--r0)) scale(.88);
+  }
+  14%  { opacity: var(--fade); }
+  86%  { opacity: var(--fade); }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--dx) * .5), calc(var(--dy) * .5), 0)
+               rotate(var(--r1)) scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Le décor s'arrête net : les cartes restent où elles sont tombées, à
+     l'opacité et à l'inclinaison que leur règle de repos leur donne. */
+  .felt-glow, .felt-card { animation: none; }
+}
+
+/* Neuf cartes tiennent sur une table ; sur un téléphone elles grimpent sur les
+   panneaux. Les quatre dernières s'en vont, il en reste cinq. */
+@media (max-width: 34rem) {
+  .felt-card.wide-only { display: none; }
+}
+
+.home-head { text-align: center; padding-top: 1rem; }
+.home-head h1 {
+  font-size: clamp(2.4rem, 10vw, 3.4rem);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.home-head p { margin: .4rem 0 0; color: var(--ink-dim); font-size: .9rem; }
+

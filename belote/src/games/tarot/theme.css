@@ -1,0 +1,183 @@
+/* ── Le thème du tarot ────────────────────────────────────────────────────────
+ * Un bleu de nuit, et c'est le seul tapis du salon qui ne soit pas vert.
+ *
+ * Ce n'est pas de la variété pour la variété : les cartes du Tarot nouveau de
+ * Grimaud sont des lithographies sur papier crème, avec beaucoup de blanc et des
+ * rouges vifs. Posées sur le vert des autres jeux, elles virent au jaune. Sur un
+ * bleu profond, le crème redevient du crème. */
+
+.game-tarot {
+  --felt-a: #1b2f52;
+  --felt-b: #12203a;
+  --felt-c: #0a1425;
+  --felt-edge: rgba(196, 168, 110, .3);
+  --gold: #dcbe7d;
+  --gold-dim: #907a4c;
+}
+
+/* La taille du badge, dictée par la géométrie plutôt que par un `9vmin` que
+   celle-ci ne peut pas voir. Le tapis pose `--seat-avatar` en ligne. */
+.game-tarot .felt .ts { --avatar-size: var(--seat-avatar, 64px); }
+
+/* Recentrer la bulle d'un siège — le CSS commun la centre avec un
+   `translateX(-50%)` que l'animation d'entrée de motion écrase. Corrigé ici
+   seulement : le même défaut existe sur les autres tapis, et la belote ne doit
+   pas bouger. */
+.game-tarot .ts-bubble {
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: fit-content;
+}
+
+/* ── Le contrat en cours ──────────────────────────────────────────────────── */
+
+.game-tarot .contract-badge {
+  position: absolute;
+  left: 50%;
+  top: .5rem;
+  transform: translateX(-50%);
+  /* Au-dessus des badges (`.ts` est à 220, et 240 quand c'est son tour) : le
+     siège du haut est centré comme lui, et l'avalait à moitié. La pastille est
+     haute de vingt pixels et se pose sur la rangée vide au-dessus du visage. */
+  z-index: 260;
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .2rem .7rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .55);
+  border: 1px solid var(--felt-edge);
+  white-space: nowrap;
+  pointer-events: none;
+  font-size: .82rem;
+}
+.game-tarot .contract-badge strong { color: var(--gold); }
+.game-tarot .contract-badge em { color: var(--ink-dim); font-style: normal; }
+
+/* Le compte de cartes restantes, à gauche du visage — la bande vide que laisse
+   un badge d'1,8 avatar de large autour d'un visage qui en fait 1. */
+/* Au-dessus du badge, y compris quand c'est à son tour de jouer : `.ts.on`
+   monte alors à 240, et la pastille disparaissait derrière le visage au moment
+   précis où l'on regarde ce joueur. */
+.game-tarot .seat-tag {
+  position: absolute;
+  z-index: 250;
+  transform: translate(-50%, -50%);
+  padding: .05rem .4rem;
+  border-radius: 999px;
+  font-size: .62rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  background: rgba(0, 0, 0, .6);
+  border: 1px solid var(--felt-edge);
+  color: var(--ink-dim);
+}
+.game-tarot .seat-tag.taker   { background: var(--gold); color: #1a1206; font-weight: 700; }
+.game-tarot .seat-tag.partner { background: rgba(120, 100, 40, .9); color: #ffeeb8; }
+
+/* Le chien, le temps qu'on le lise. */
+.game-tarot .chien-label {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 210;
+  padding: .15rem .6rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .6);
+  border: 1px solid var(--felt-edge);
+  font-size: .74rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--gold);
+  pointer-events: none;
+}
+
+/* ── La feuille du tour ───────────────────────────────────────────────────────
+ * Un seul panneau, flottant, toujours là : il dit de quoi on attend qui, et
+ * quand c'est à vous il porte en plus ce qu'on vous demande — annoncer, appeler
+ * un roi, écarter. Le placement vient de `.bid`, partagé avec les cinq autres
+ * tapis.
+ *
+ * Ce n'est pas un choix d'esthétique. Le tapis prenait la hauteur que la barre
+ * lui laissait : une barre qui passe d'une ligne à cinq boutons lui enlevait
+ * cent neuf pixels sur un téléphone — un sixième — et faisait glisser badges,
+ * pli et main à chaque fois que c'était à vous. Mesuré, pas supposé. */
+
+.game-tarot { --prompt-bg: rgba(10, 22, 42, .96); }
+
+.game-tarot .turn-sheet { width: min(30rem, calc(100% - 1.4rem)); gap: .5rem; }
+
+.game-tarot .act-hint {
+  margin: 0;
+  text-align: center;
+  font-size: .85rem;
+  color: var(--ink-dim);
+}
+.game-tarot .act-hint strong { color: var(--ink); }
+
+.game-tarot .act-row {
+  display: flex;
+  justify-content: center;
+  gap: .4rem;
+  flex-wrap: wrap;
+}
+.game-tarot .act-row .btn { min-width: 5rem; }
+.game-tarot .act-row .choice { flex: 0 1 8rem; min-width: 5.4rem; text-align: center; align-items: center; }
+
+/* Les quatre rois appelables, en cartes : on appelle une CARTE, et la lire est
+   plus rapide que lire « roi de trèfle ». */
+.game-tarot .king-row { display: flex; justify-content: center; gap: .5rem; }
+.game-tarot .king {
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  line-height: 0;
+  transition: transform .12s ease, border-color .12s ease;
+}
+.game-tarot .king svg { width: 3.2rem; height: auto; display: block; border-radius: 6px; }
+.game-tarot .king:hover  { transform: translateY(-4px); border-color: var(--gold); }
+.game-tarot .king:active { transform: translateY(-1px); }
+
+/* ── L'écart ──────────────────────────────────────────────────────────────── */
+/* Les cartes choisies se soulèvent hors de la main : c'est le geste qu'on fait
+   avec un vrai jeu, et il n'a pas besoin d'être expliqué. */
+
+.game-tarot .pc.picked .pc-lift { transform: translateY(-18%); }
+.game-tarot .pc.picked .pc-front {
+  box-shadow: 0 0 0 2px var(--gold), 0 8px 18px rgba(0, 0, 0, .5);
+  border-radius: 6px;
+}
+.game-tarot .pc.barred .pc-front { filter: grayscale(.7) brightness(.62); }
+
+/* ── Le récap ─────────────────────────────────────────────────────────────── */
+
+.game-tarot .score-line {
+  margin: 0;
+  text-align: center;
+  font-size: .95rem;
+  color: var(--ink);
+}
+.game-tarot .standings { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.game-tarot .standings td { padding: .3rem .2rem; border-bottom: 1px solid rgba(220, 190, 125, .14); }
+.game-tarot .standings .pts { text-align: right; font-variant-numeric: tabular-nums; }
+.game-tarot .standings .me td { color: #fff; font-weight: 600; }
+.game-tarot .standings .up   { color: var(--ok); }
+.game-tarot .standings .down { color: var(--ko); }
+
+@media (max-width: 36rem) {
+  /* Sur 390 px, « Garde sans · Ordi Gaston » passait sous le bandeau des
+     donnes. Le nom du preneur s'efface : sa pastille « preneur » le dit déjà,
+     à côté de son visage. */
+  /* Le nom du preneur s'efface : sa pastille « preneur », à côté de son
+     visage, le dit déjà, et « Garde sans · Ordi Gaston » passait sous le
+     bandeau des donnes. */
+  .game-tarot .contract-badge em { display: none; }
+
+  .game-tarot .act-row .btn { min-width: 4.4rem; padding: .6rem .5rem; }
+  .game-tarot .act-row .choice { flex: 1 1 5rem; min-width: 4.4rem; }
+  .game-tarot .king svg { width: 2.6rem; }
+}

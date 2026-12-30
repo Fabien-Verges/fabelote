@@ -1,0 +1,77 @@
+/* ── Form controls ────────────────────────────────────────────────────────── */
+.field { display: flex; flex-direction: column; gap: .35rem; border: 0; padding: 0; margin: 0; }
+.field > span, .field legend {
+  font-size: .78rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  padding: 0;
+}
+
+input {
+  background: rgba(0, 0, 0, .3);
+  border: 1px solid var(--felt-line);
+  border-radius: 10px;
+  color: var(--ink);
+  font: inherit;
+  padding: .7rem .8rem;
+  width: 100%;
+}
+input:focus { outline: 2px solid var(--gold-dim); outline-offset: 1px; }
+
+.code-input {
+  font-size: 1.4rem;
+  letter-spacing: .35em;
+  text-align: center;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.join-row { display: flex; gap: .5rem; }
+.join-row .code-input { flex: 1; }
+
+button { font: inherit; cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .45; }
+
+.btn {
+  background: rgba(255, 255, 255, .07);
+  border: 1px solid var(--felt-line);
+  border-radius: 10px;
+  color: var(--ink);
+  padding: .7rem 1.1rem;
+  transition: background .12s ease, border-color .12s ease;
+}
+.btn:hover:not(:disabled) { background: rgba(255, 255, 255, .13); border-color: var(--gold-dim); }
+.btn.primary { background: var(--gold); border-color: var(--gold); color: #23180a; font-weight: 600; }
+.btn.primary:hover:not(:disabled) { background: #e6c04a; }
+.btn.ghost { background: transparent; }
+.btn.wide { width: 100%; }
+
+.choices { display: flex; gap: .5rem; flex-wrap: wrap; }
+.choice {
+  flex: 1 1 8rem;
+  background: rgba(0, 0, 0, .25);
+  border: 1px solid var(--felt-line);
+  border-radius: 10px;
+  color: var(--ink);
+  padding: .65rem .8rem;
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  text-align: left;
+  transition: border-color .12s ease, background .12s ease;
+}
+.choice small { color: var(--ink-dim); font-size: .72rem; }
+.choice.compact { flex: 1 1 4rem; text-align: center; align-items: center; }
+.choice.on { border-color: var(--gold); background: rgba(212, 175, 55, .14); }
+
+.badge-off {
+  font-size: .7rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--ko);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: .1rem .5rem;
+}
+

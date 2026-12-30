@@ -1,0 +1,32 @@
+{
+  "name": "belote",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "prebuild": "tsc --noEmit && node scripts/check-theme.mjs && node scripts/build-decks.mjs && node scripts/build-licenses.mjs",
+    "build": "vite build",
+    "preview": "vite preview",
+    "boardcheck": "node scripts/boardcheck.mjs",
+    "rects": "node scripts/rects.mjs"
+  },
+  "dependencies": {
+    "lottie-web": "^5.13.0",
+    "motion": "^13.1.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "socket.io-client": "^4.8.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.1",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.1",
+    "playwright-core": "^1.62.1",
+    "svg-cards": "^4.0.2",
+    "svgo": "^3.3.2",
+    "typescript": "^5.5.3",
+    "vite": "^5.4.1"
+  }
+}

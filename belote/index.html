@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <!-- Les marqueurs __…__ sont remplis au démarrage du conteneur, d'après le .env
+       (docker/40-app-name.sh) ; en développement, par vite.config.ts. -->
+  <meta name="application-name" content="__APP_NAME__" />
+  <meta name="app-tagline" content="__APP_TAGLINE__" />
+  <meta name="app-card-back" content="__CARD_BACK__" />
+  <meta name="theme-color" content="#0d3b2e" />
+  <meta name="description" content="Belote, coinche, tarot, poker, blackjack, président, tamalou. À plusieurs, dans le navigateur, sans compte à créer." />
+
+  <!-- L'aperçu par défaut : ce qu'une messagerie affiche quand on partage
+       l'adresse du site. Le lien d'UN salon, lui, en reçoit un sur mesure — nom
+       de la table et image du jeu — écrit par le serveur dans /api/og, car ces
+       robots ne lisent que le HTML et n'exécutent aucun script : pour eux, une
+       application qui se construit dans le navigateur est une page vide. Ces
+       balises-ci restent le filet, pour ceux que le nginx ne reconnaîtrait pas. -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="__APP_NAME__" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:title" content="__APP_NAME__" />
+  <meta property="og:description" content="Belote, coinche, tarot, poker, blackjack, président, tamalou. À plusieurs, dans le navigateur, sans compte à créer." />
+  <meta property="og:url" content="__PUBLIC_URL__/" />
+  <meta property="og:image" content="__PUBLIC_URL__/og/default.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="__APP_NAME__ — sept jeux de cartes, à plusieurs" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="__APP_NAME__" />
+  <meta name="twitter:description" content="Belote, coinche, tarot, poker, blackjack, président, tamalou. À plusieurs, sans compte à créer." />
+  <meta name="twitter:image" content="__PUBLIC_URL__/og/default.jpg" />
+
+  <!-- Installable sur l'écran d'accueil. iOS ne lit qu'une partie du manifeste,
+       d'où les balises Apple qui font double emploi avec lui. -->
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="__APP_NAME__" />
+  <!-- La page passe sous la barre d'état ; les encoches sont rattrapées par
+       env(safe-area-inset-*) dans index.css, avec viewport-fit=cover ci-dessus. -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <title>__APP_NAME__</title>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

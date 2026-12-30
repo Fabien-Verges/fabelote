@@ -1,0 +1,17 @@
+Cartes de tarot français — domaine public
+=========================================
+
+Les 78 cartes du tapis de tarot de Fabelote viennent du dessin « Deck of french
+tarot playing cards », versé dans le domaine public.
+
+  Source      freesvg.org, fiche 197045, publiée le 25 septembre 2022
+              https://freesvg.org/deck-of-french-tarot-playing-cards
+  Licence     Domaine public (CC0), telle que déclarée par freesvg.org
+
+Le fichier amont porte l'extension .svg mais ne contient pas de tracés : c'est un
+PNG de 2522 × 3866 encodé en base64 dans une balise <image>. Les cartes ont été
+découpées de cette image, redimensionnées et assemblées en une planche unique
+(public/tarot.webp) par scripts/fetch-tarot.mjs ; rien d'autre n'a été modifié.
+
+Le DOS des cartes n'en vient pas : c'est celui de Fabelote, dessiné en vectoriel
+dans scripts/build-decks.mjs.

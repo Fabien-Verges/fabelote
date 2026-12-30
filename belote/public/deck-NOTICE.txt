@@ -1,0 +1,17 @@
+Cartes à jouer — svg-cards (LGPL 2.1)
+=====================================
+
+Dessin   David Bellot, puis les contributeurs listés dans deck-AUTHORS.txt
+Source   https://github.com/htdebeer/SVG-cards
+         paquet npm « svg-cards », version fixée dans package-lock.json
+Licence  GNU Lesser General Public License 2.1 — texte dans deck-LICENSE.txt
+
+CES FICHIERS SONT MODIFIÉS. deck.svg et deck-pips.svg sont tirés du fichier
+d'origine par scripts/build-decks.mjs, à chaque construction : les cartes
+nécessaires en sont extraites, réparties en deux fichiers et compressées avec
+SVGO. Le dessin des faces n'est pas retouché. Le dos ne vient pas de svg-cards ;
+il a été dessiné pour ce projet.
+
+Ces deux fichiers restent sous LGPL 2.1, quelle que soit la licence du reste du
+projet. Le script ci-dessus suffit à les refaire à partir d'une autre version du
+dessin.

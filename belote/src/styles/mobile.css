@@ -1,0 +1,234 @@
+/* ── Mobile ───────────────────────────────────────────────────────────────── */
+
+@media (max-width: 30rem) {
+  /* Longhand, deliberately: the shorthand that used to be here also wiped the
+     env(safe-area-inset-*) the base rule adds, so the home screen ran under the
+     notch on an installed iPhone. */
+  .screen {
+    padding-top: calc(1rem + env(safe-area-inset-top));
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+  /* Three buttons at the full pitch eat 7.7rem of a 20rem felt. */
+  .mic-btn, .sound-btn, .side-btn { width: 1.9rem; height: 1.9rem; }
+  /* Scoped like the rule they override, or `.felt .sound-btn` wins on
+     specificity and these offsets quietly do nothing. */
+  .felt .sound-btn { left: 2.8rem; }
+  .felt .mic-btn   { left: 5rem; }
+  /* The reminder keeps its cards and drops its caption: on a narrow felt the
+     four faces are the label. */
+  .pli { left: .45rem; top: 2.9rem; padding: .3rem .35rem .35rem; gap: 0; --pli-w: 26px; }
+  .pli-label { display: none; }
+  .paused-row { flex-direction: column; align-items: stretch; }
+  .paused-row .btn { width: 100%; }
+  }
+
+/* ══ Téléphone ═══════════════════════════════════════════════════════════════
+   One breakpoint for every screen that is not the felt, matching PHONE_QUERY in
+   src/lib/media.ts. Nothing above it is touched: the desktop layout was fine,
+   what was wrong is that a phone got the same layout, shrunk.
+
+   Three rules run through all of it — no text under .85rem, nothing tappable
+   under 44px, and any bar pinned to the bottom clears the home indicator. */
+@media (max-width: 36rem) {
+
+  /* ── Socle ─────────────────────────────────────────────────────────────── */
+  .screen { padding-left: .85rem; padding-right: .85rem; gap: .85rem; }
+  .panel { padding: .9rem; gap: .85rem; }
+
+  .btn { min-height: 48px; padding: .75rem 1rem; font-size: 1rem; }
+  .btn.sm { min-height: 40px; padding: .5rem .8rem; font-size: .9rem; }
+  input { min-height: 48px; }          /* 16px type already, which is what stops iOS zooming in */
+
+  .hint, .empty, .slot-hint { font-size: .88rem; }
+  .field > span, .field legend { font-size: .82rem; }
+  .choice { min-height: 60px; padding: .75rem .85rem; }
+  .choice small { font-size: .82rem; }
+  .choice.compact { min-height: 52px; }
+
+  /* Icon-only controls: the glyph stays small, the target does not. */
+  .side-close { min-width: 44px; min-height: 44px; font-size: 1.8rem; }
+  .slot-remove { width: 36px; height: 36px; font-size: 1.3rem; }
+  .slot-bot { min-width: 44px; min-height: 44px; font-size: 1.4rem; }
+  .voice-hush { width: 34px; height: 34px; font-size: .9rem; }
+
+  /* The three buttons keep the top-left corner; the score keeps the right.
+     Their glyphs stay small; their targets do not. */
+  .side-btn::before, .felt .sound-btn::before, .mic-btn::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
+
+  /* ── Accueil ───────────────────────────────────────────────────────────── */
+  /* Face over name rather than beside it: side by side, the field was left with
+     about two thirds of a narrow screen. */
+  .identity { flex-direction: column; align-items: center; gap: .7rem; }
+  .identity-name { width: 100%; }
+  .avatar-current { width: 96px; }
+
+  /* The code deserves the full width; the button goes underneath it. */
+  .join-row { flex-direction: column; }
+  .join-row .btn { width: 100%; }
+  .code-input { font-size: 1.6rem; }
+
+  .room-row { min-height: 60px; padding: .7rem .85rem; gap: .8rem; }
+  .room-row-main strong { font-size: 1rem; }
+  .room-row-main small { font-size: .85rem; }
+  .room-row-count { font-size: 1.05rem; }
+  .room-row-lock { font-size: 1.25rem; }
+
+  /* Was folding at 30rem; the whole app folds at 36 now. */
+  .paused-row { flex-direction: column; align-items: stretch; }
+  .paused-row .btn { width: 100%; }
+  .paused-name { font-size: 1.02rem; }
+  .paused-meta, .paused-when { font-size: .85rem; }
+  .paused-face .avatar { --avatar-size: 28px; }
+  .paused-face em { font-size: .82rem; }
+
+  /* ── Salon d’attente ───────────────────────────────────────────────────── */
+  /* Two columns of seats on a 390px screen leaves 165px for an avatar, a name
+     and three tags. Stacked, each seat gets the whole width — and the two team
+     headings that were already there carry the split. */
+  .picker { flex-direction: column; gap: .7rem; }
+  .picker-vs {
+    width: auto;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-dim) 20%, var(--gold-dim) 80%, transparent);
+  }
+  .picker-col h3 { text-align: left; font-size: .9rem; }
+
+  .slot { min-height: 68px; padding: .4rem; }
+  .slot-card { gap: .7rem; padding: .45rem .55rem; }
+  .slot-card .avatar { --avatar-size: 52px; }
+  .slot-name { font-size: 1rem; }
+  .slot-plus { width: 52px; height: 52px; font-size: 1.3rem; }
+  .tag, .tag.voice { font-size: .78rem; }
+
+  .code-value { font-size: 2rem; }
+
+  /* Deux tuiles par rangée sur 390 px, et une cible qu'un pouce trouve. */
+  .game-grid { grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); }
+  .game-pick { min-height: 60px; }
+  .game-pick small { font-size: .8rem; }
+  .tile-rules { width: 32px; height: 32px; font-size: .9rem; }
+
+  /* Pinned to the bottom of the viewport until the page scrolls down to it. */
+  .start-bar .btn { min-height: 56px; font-size: 1.05rem; }
+
+  .voice-member { min-height: 52px; padding: .3rem .7rem .3rem .35rem; }
+  .voice-member .avatar { --avatar-size: 34px; }
+  .voice-name { font-size: .95rem; }
+  .voice-name em { font-size: .8rem; }
+  .voice-btn { min-height: 44px; padding: .5rem 1rem; font-size: .92rem; }
+
+  /* ── Feuilles ──────────────────────────────────────────────────────────── */
+  /* Full screen, not a card floating in the middle of one: there is no "beside"
+     on a phone, and the space around the card was space the form could have had. */
+  .avatar-modal { padding: 0; place-items: stretch; }
+  .avatar-sheet {
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    height: 100%;
+    border-radius: 0;
+    border: 0;
+  }
+  .avatar-sheet-head {
+    padding: max(.8rem, env(safe-area-inset-top)) 1rem .6rem;
+    border-bottom: 1px solid var(--felt-line);
+  }
+  .avatar-sheet-body { padding: .8rem 1rem 1.2rem; gap: 1.1rem; }
+  .avatar-grid { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: .6rem; }
+  .claim-seat { min-height: 64px; }
+
+  .sheet-foot .btn { min-height: 52px; }
+
+  /* ── Panneau de partie ─────────────────────────────────────────────────── */
+  .side { width: 100%; }
+  .side { padding: .9rem .9rem calc(.9rem + env(safe-area-inset-bottom)); }
+  .side-head {
+    position: sticky;
+    top: -.9rem;
+    z-index: 2;
+    padding: .9rem 0 .5rem;
+    margin: -.9rem 0 0;
+    background: rgba(6, 30, 22, .98);
+  }
+  .side-scores span, .side-scores small { font-size: .78rem; }
+  .side-scores strong { font-size: 2rem; }
+  .side-facts { font-size: .95rem; }
+  .side-sub, .side-empty, .side-note { font-size: .88rem; }
+
+  /* Five columns of a deal summary do not fit; two lines of three do. */
+  .deal-head {
+    grid-template-columns: 2rem 1fr auto;
+    grid-template-rows: auto auto;
+    row-gap: .25rem;
+    padding: .6rem .65rem;
+    font-size: .95rem;
+  }
+  .deal-n       { grid-area: 1 / 1; }
+  .deal-taker   { grid-area: 1 / 2; }
+  .deal-chevron { grid-area: 1 / 3; font-size: .9rem; }
+  .deal-outcome { grid-area: 2 / 2; justify-self: start; font-size: .74rem; }
+  .deal-pts     { grid-area: 2 / 3; font-size: .95rem; }
+  .deal-detail { font-size: .9rem; }
+
+  /* ── Récap, fin de partie, pause ───────────────────────────────────────── */
+  .sheet { padding: 1rem .9rem calc(1rem + env(safe-area-inset-bottom)); }
+  .recap-table { font-size: .95rem; }
+  .recap-table th { font-size: .72rem; }
+  .recap-table td { padding: .35rem .2rem; }
+  .sheet-sub { font-size: .88rem; }
+  .consent .btn { min-height: 54px; font-size: 1.02rem; }
+  .consent-name { font-size: .8rem; }
+  .consent-undo { font-size: .85rem; }
+  .exit-choice small { font-size: .85rem; }
+  .paused-lead { font-size: .9rem; }
+  .paused-facts { font-size: .95rem; }
+  .paused-link code { font-size: .8rem; overflow-wrap: anywhere; }
+  .paused-link small { font-size: .8rem; }
+  .paused-face small { font-size: .76rem; }
+
+  /* ── Le reste du petit texte ───────────────────────────────────────────── */
+  /* Everything that was still under .8rem once the surfaces above were done. */
+  .room-sub { font-size: .88rem; }
+  /* A 40-character room name has to give way to the Quitter button, not shove
+     it off the screen. */
+  .room-head > div { min-width: 0; }
+  .room-head h1 { font-size: 1.25rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Le son reste seul dans l'en-tête : « Le salon » et « Règles » sont descendus
+     dans la barre du pouce, et le titre récupère toute la largeur. */
+  .room-head .head-actions { justify-content: flex-end; }
+
+  .code-label { font-size: .78rem; }
+  .badge-off, .badge-pause { font-size: .78rem; }
+  .picker-vs span { font-size: .68rem; }
+  .avatar-sheet-body h3 { font-size: .9rem; }
+  .claim-seat { font-size: .92rem; }
+  .deal-detail .faint { font-size: .82rem; }
+  .side-voice-head { font-size: .95rem; }
+  .side-voice-head em { font-size: .85rem; }
+  .voice-empty, .voice-tap, .voice-error { font-size: .9rem; }
+}
+
+/* Un doigt déplace les joueurs en touchant deux fois, pas en glissant : rien ici
+   n'annonce une prise, et la carte doit laisser le geste de défilement
+   tranquille.
+
+   C'ÉTAIT « téléphone ET debout ». Une tablette et un téléphone couché
+   gardaient donc `touch-action: none` — et avec lui un glisser qui avalait leur
+   défilement dès qu'il commençait sur un siège. Jumeau de TAP_QUERY dans
+   src/lib/media.ts. */
+@media (pointer: coarse) {
+  .slot-card { cursor: pointer; touch-action: auto; }
+}
+
+/* A phone on its side has no height to give the middle of the table, so the
+   badges shrink and go and sit on their own edge, over their own cards. */
+@media (orientation: landscape) and (max-height: 27rem) {
+  .ts { --avatar-size: clamp(38px, 12vmin, 54px); }
+  .ts-bottom { --avatar-size: clamp(42px, 13vmin, 60px); }
+  .ts-suit { height: calc(var(--avatar-size) * .38); line-height: calc(var(--avatar-size) * .38); font-size: calc(var(--avatar-size) * .38); }
+}

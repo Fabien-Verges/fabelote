@@ -1,0 +1,177 @@
+/* ── Le thème du blackjack ────────────────────────────────────────────────────
+ * Un bordeaux de salle de jeu : le vert profond est déjà pris par le poker, et
+ * les deux tables d'argent du salon ne doivent pas se confondre. */
+
+.game-blackjack {
+  --felt-a: #5a1a2b;
+  --felt-b: #3a0f1c;
+  --felt-c: #22080f;
+  --felt-edge: rgba(216, 178, 106, .32);
+  --gold: #e2bd74;
+  --gold-dim: #947a45;
+  --prompt-bg: rgba(38, 9, 18, .95);
+}
+
+/* Dictée par la géométrie, siège par siège. */
+.game-blackjack .felt .ts { --avatar-size: var(--seat-avatar, 56px); }
+
+/* La bulle se pose dans la bande vide au-dessus du visage, réservée au contrat
+   que personne ne prend ici : dessous, elle couvrirait la bourse et les cartes.
+   Centrée sans transform — motion le réécrit. */
+.game-blackjack .ts-bubble {
+  left: -1rem;
+  right: -1rem;
+  top: 0;
+  margin-inline: auto;
+  width: fit-content;
+  font-size: .72rem;
+  padding: .16rem .5rem;
+}
+.game-blackjack .ts-bubble::after { display: none; }
+
+/* ── Les jetons ───────────────────────────────────────────────────────────── */
+.game-blackjack .bj-chips { position: relative; display: inline-block; flex: none; }
+.game-blackjack .bj-chip {
+  position: absolute;
+  top: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 42% 34%, rgba(255, 255, 255, .22), rgba(0, 0, 0, .3) 70%),
+    radial-gradient(circle, var(--chip-face) 0 56%, rgba(0, 0, 0, 0) 56%),
+    repeating-conic-gradient(var(--chip-edge) 0 22.5deg, var(--chip-body) 0 45deg);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .55), 0 1px 2px rgba(0, 0, 0, .5);
+}
+.game-blackjack [data-d="1000"] { --chip-body: #d8b26a; --chip-edge: #f2e0b4; --chip-face: #c0964a; }
+.game-blackjack [data-d="500"]  { --chip-body: #6b4a86; --chip-edge: #ab8ec6; --chip-face: #553a6c; }
+.game-blackjack [data-d="100"]  { --chip-body: #23232b; --chip-edge: #6a6a78; --chip-face: #17171d; }
+.game-blackjack [data-d="25"]   { --chip-body: #1f7a5a; --chip-edge: #56c69a; --chip-face: #166046; }
+.game-blackjack [data-d="5"]    { --chip-body: #a32c3f; --chip-edge: #e08a98; --chip-face: #861f30; }
+.game-blackjack [data-d="1"]    { --chip-body: #cfc6b4; --chip-edge: #f4efe3; --chip-face: #8d846f; }
+
+/* Des jetons qui changent de mains. */
+.game-blackjack .bj-fly {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 320;
+  pointer-events: none;
+}
+
+/* ── Les pastilles ────────────────────────────────────────────────────────── */
+.game-blackjack .bj-tag {
+  position: absolute;
+  z-index: 230;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  height: 20px;
+  padding: 0 .45rem;
+  border-radius: 999px;
+  font-size: .72rem;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+  background: rgba(0, 0, 0, .62);
+  border: 1px solid var(--felt-edge);
+  color: var(--ink-dim);
+}
+.game-blackjack .bj-tag.bank { color: var(--gold); }
+.game-blackjack .bj-tag.out  { background: rgba(90, 20, 20, .85); color: #f4c4c4; }
+.game-blackjack .bj-tag b { color: var(--ink); font-size: .82rem; }
+.game-blackjack .bj-tag.tiny { padding: 0 .28rem; font-size: .64rem; gap: .18rem; }
+.game-blackjack .bj-tag.tiny b { font-size: .72rem; }
+.game-blackjack .bj-tag.low { height: 16px; font-size: .64rem; }
+.game-blackjack .bj-tag.low b { font-size: .7rem; }
+.game-blackjack .bj-tag.active { border-color: var(--gold); box-shadow: 0 0 10px rgba(226, 189, 116, .45); }
+.game-blackjack .bj-tag.win  { background: rgba(22, 84, 52, .94); border-color: #5fd198; color: #b9f5d6; }
+.game-blackjack .bj-tag.lose { background: rgba(84, 20, 26, .94); border-color: #c4626c; color: #f6c3c8; }
+.game-blackjack .bj-tag.dealer { font-size: .76rem; }
+
+.game-blackjack .bj-motto {
+  position: absolute;
+  transform: translate(-50%, 0);
+  margin: 0;
+  text-align: center;
+  white-space: nowrap;
+  font-size: .72rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(226, 189, 116, .5);
+  pointer-events: none;
+}
+
+/* La main qu'on est en train de jouer. */
+.game-blackjack .pc.bj-active .pc-front { box-shadow: 0 0 0 2px var(--gold), 0 6px 16px rgba(0, 0, 0, .5); }
+
+/* ── Le panneau ───────────────────────────────────────────────────────────── */
+.game-blackjack .bj-bar { width: min(31rem, calc(100% - 1.4rem)); gap: .45rem; }
+.game-blackjack .bj-hint { margin: 0; text-align: center; font-size: .86rem; color: var(--ink-dim); }
+.game-blackjack .bj-hint strong { color: var(--ink); }
+.game-blackjack .bj-row { display: flex; justify-content: center; gap: .45rem; flex-wrap: wrap; }
+.game-blackjack .bj-row .btn { flex: 1 1 0; min-width: 5rem; padding-inline: .5rem; white-space: nowrap; }
+.game-blackjack .bj-row .btn.grow { flex-grow: 2; }
+
+/* Une seule ligne, même sur le plus étroit des téléphones : les jetons cèdent. */
+.game-blackjack .bj-row.picks { flex-wrap: nowrap; }
+
+/* Couché, dans le coin : la largeur que la géométrie lui a gardée. */
+.game-blackjack .bj-bar.corner { width: 300px; max-width: none; padding: .5rem .55rem; gap: .35rem; }
+.game-blackjack .bj-bar.corner .bj-row { gap: .3rem; }
+.game-blackjack .bj-bar.corner .btn { min-width: 0; min-height: 42px; padding: .4rem .3rem; font-size: .82rem; }
+.game-blackjack .bj-bar.corner .bj-pick { width: 42px; height: 42px; font-size: .74rem; }
+
+/* Un jeton qu'on touche pour l'ajouter à sa mise. */
+.game-blackjack .bj-pick {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: .8rem;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .9), 0 0 3px rgba(0, 0, 0, .8);
+  background:
+    radial-gradient(circle, var(--chip-face) 0 58%, rgba(0, 0, 0, 0) 58%),
+    repeating-conic-gradient(var(--chip-edge) 0 22.5deg, var(--chip-body) 0 45deg);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .55), 0 3px 8px rgba(0, 0, 0, .5);
+  transition: transform .12s ease;
+}
+.game-blackjack .bj-pick:hover:not(:disabled) { transform: translateY(-3px); }
+.game-blackjack .bj-pick:active:not(:disabled) { transform: scale(.94); }
+
+.game-blackjack .bj-result { margin: 0; text-align: center; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.game-blackjack .bj-result.ok { color: var(--ok); }
+.game-blackjack .bj-result.ko { color: var(--ko); }
+
+/* L'en-tête collant du menu, écrit en vert dans mobile.css. */
+@media (max-width: 36rem) { .game-blackjack .side-head { background: rgb(38, 9, 18); } }
+
+/* ── Les classements ──────────────────────────────────────────────────────── */
+.game-blackjack .sheet { background: rgba(44, 12, 22, .97); }
+.game-blackjack .side  { background: rgba(38, 9, 18, .97); }
+.game-blackjack .standings { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.game-blackjack .standings td { padding: .3rem .2rem; border-bottom: 1px solid rgba(216, 178, 106, .16); }
+.game-blackjack .standings tr:last-child td { border-bottom: 0; }
+.game-blackjack .standings .pts { text-align: right; font-variant-numeric: tabular-nums; }
+.game-blackjack .standings .up   { color: var(--ok); }
+.game-blackjack .standings .down { color: var(--ko); }
+.game-blackjack .standings .me td:first-child { color: #fff; font-weight: 600; }
+
+@media (max-width: 36rem) {
+  .game-blackjack .score { padding: .2rem .5rem; }
+  .game-blackjack .score-row { gap: .5rem; }
+  .game-blackjack .score-side em { font-size: .58rem; }
+  .game-blackjack .score-side strong { font-size: .95rem; }
+  .game-blackjack .bj-motto { font-size: .6rem; letter-spacing: .06em; }
+  .game-blackjack .bj-bar { padding: .55rem .6rem; }
+  .game-blackjack .bj-row { gap: .35rem; }
+  .game-blackjack .bj-pick { width: 44px; height: 44px; }
+  .game-blackjack .bj-row .btn { min-width: 4.4rem; padding: .5rem .3rem; }
+  .game-blackjack .bj-row .btn.sm { min-height: 42px; }
+}

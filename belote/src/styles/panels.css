@@ -1,0 +1,390 @@
+/* ── Side panel ───────────────────────────────────────────────────────────── */
+.side-btn {
+  position: absolute;
+  left: .6rem; top: .6rem;
+  z-index: 470;
+  width: 2.1rem; height: 2.1rem;
+  border-radius: 10px;
+  background: rgba(0,0,0,.45);
+  border: 1px solid var(--felt-line);
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1;
+  backdrop-filter: blur(4px);
+}
+.side-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+.side {
+  position: absolute;
+  top: 0; right: 0; bottom: 0;
+  z-index: 500;
+  width: min(20rem, 84vw);
+  padding: .9rem;
+  display: flex;
+  flex-direction: column;
+  gap: .8rem;
+  overflow-y: auto;
+  background: rgba(6, 30, 22, .96);
+  border-left: 1px solid var(--felt-line);
+  backdrop-filter: blur(10px);
+  box-shadow: -12px 0 30px rgba(0,0,0,.45);
+}
+
+.side-head { display: flex; align-items: center; justify-content: space-between; }
+.side-close {
+  background: none; border: 0; color: var(--ink-dim);
+  font-size: 1.5rem; line-height: 1; padding: 0 .3rem;
+}
+.side-close:hover { color: var(--ink); }
+
+.side-scores { display: flex; gap: .5rem; }
+.side-scores > div {
+  flex: 1;
+  display: flex; flex-direction: column; align-items: center; gap: .1rem;
+  background: rgba(0,0,0,.25);
+  border: 1px solid var(--felt-line);
+  border-radius: 10px;
+  padding: .5rem;
+}
+.side-scores span { font-size: .64rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-dim); }
+.side-scores strong { font-size: 1.6rem; color: var(--gold); font-variant-numeric: tabular-nums; }
+.side-scores small { font-size: .64rem; color: var(--ink-dim); }
+
+.side-facts { display: grid; grid-template-columns: auto 1fr; gap: .3rem .8rem; margin: 0; font-size: .82rem; }
+.side-facts dt { color: var(--ink-dim); }
+.side-facts dd { margin: 0; text-align: right; }
+.side-facts dd.red { color: #ff6b57; }
+
+.side-sub { font-size: .68rem; letter-spacing: .1em; }
+.side-empty { margin: 0; font-size: .8rem; color: var(--ink-dim); }
+
+.side-deals { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .25rem; }
+
+.deal { border-radius: 9px; background: rgba(0,0,0,.22); overflow: hidden; }
+.deal.open { background: rgba(0,0,0,.34); box-shadow: inset 0 0 0 1px var(--felt-line); }
+
+.deal-head {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.6rem 1fr auto auto .8rem;
+  align-items: center;
+  gap: .4rem;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  padding: .4rem .5rem;
+  font-size: .8rem;
+  text-align: left;
+}
+.deal-head:hover { background: rgba(255,255,255,.05); }
+
+.deal-n { color: var(--ink-dim); font-variant-numeric: tabular-nums; }
+.deal-taker { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.deal-taker em { font-style: normal; }
+.deal-taker em.red { color: #ff6b57; }
+
+.deal-outcome {
+  font-size: .62rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  border-radius: 999px;
+  padding: .05rem .35rem;
+  border: 1px solid currentColor;
+  color: var(--ink-dim);
+}
+.deal-outcome.made   { color: var(--ok); }
+.deal-outcome.down   { color: var(--ko); }
+.deal-outcome.capot  { color: var(--gold); }
+.deal-outcome.litige { color: var(--warn); }
+
+.deal-pts { font-variant-numeric: tabular-nums; color: var(--ink-dim); }
+.deal-pts.win { color: var(--gold); font-weight: 700; }
+.deal-chevron { color: var(--ink-dim); font-size: .7rem; }
+
+.deal-detail {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: .18rem .7rem;
+  margin: 0;
+  padding: .1rem .6rem .5rem 2.1rem;
+  font-size: .76rem;
+}
+.deal-detail dt { color: var(--ink-dim); }
+.deal-detail dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+/* Tricks won explain the points; they are not the story. */
+.deal-detail .faint { opacity: .55; font-size: .7rem; }
+
+.side-note { margin: auto 0 .6rem; font-size: .7rem; color: var(--ink-dim); line-height: 1.4; }
+
+.btn.danger { border-color: rgba(242,160,138,.4); color: var(--ko); }
+.btn.danger:hover:not(:disabled) { background: rgba(242,160,138,.12); border-color: var(--ko); }
+
+/* ── Last trick ───────────────────────────────────────────────────────────── */
+/* Not a button that says "Dernier pli" — the four faces themselves, stacked the
+   way they landed. Half the time that is all anybody needed to see. */
+.pli {
+  --pli-w: clamp(24px, 4.2vmin, 40px);
+  position: absolute;
+  left: .6rem; top: 3.4rem;
+  z-index: 300;
+  color: var(--ink);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .28rem;
+  padding: .38rem .5rem .45rem;
+  border-radius: 13px;
+  background: rgba(0, 0, 0, .45);
+  border: 1px solid var(--felt-line);
+  backdrop-filter: blur(4px);
+  cursor: pointer;
+  transition: border-color .18s ease, transform .18s ease;
+}
+.pli:hover { border-color: var(--gold); transform: translateY(-1px); }
+.pli.on    { border-color: var(--gold); background: rgba(18, 58, 42, .85); }
+
+.pli-label {
+  font-size: .58rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+}
+.pli-stack { display: flex; align-items: flex-start; }
+
+.pli-mini {
+  position: relative;
+  flex: none;
+  width: var(--pli-w);
+  margin-right: calc(var(--pli-w) * -.4);
+  border-radius: 13%;
+  overflow: hidden;
+  background: #fdfcf8;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .55);
+}
+.pli-mini:last-child { margin-right: 0; }
+.pli-mini svg { width: 100%; height: auto; display: block; }
+/* The card that took the trick, picked out of its own stack. */
+.pli-mini.won { z-index: 2; box-shadow: 0 0 0 1.5px var(--gold), 0 3px 8px rgba(0, 0, 0, .6); }
+
+/* The review itself: the trick as it sat on the table, each card in front of the
+   player who put it there. Laid out as the pile rather than as a row of four:
+   overlapping them is what buys the room to draw them this big, and big is the
+   whole point of looking again. */
+.peek-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 400;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .7rem;
+  background: rgba(4, 22, 16, .92);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+}
+.peek-title { margin: 0; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+.peek-foot  { margin: 0; font-size: 1rem; color: var(--ink-dim); }
+.peek-foot b { color: var(--gold); font-weight: 600; }
+.peek-close { margin: 0; font-size: .68rem; color: var(--ink-dim); opacity: .55; }
+
+/* Four faces, flat and side by side, in the order they were played. The size is
+   capped against the width AND the height of the felt at once: whichever way the
+   phone is held, one of the two is always the binding constraint. */
+.peek-cards {
+  --pc-w: clamp(60px, min(20vw, 26vh), 190px);
+  display: grid;
+  grid-template-columns: repeat(4, var(--pc-w));
+  gap: .5rem .9rem;
+  justify-items: center;
+}
+
+.peek-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .45rem;
+  width: var(--pc-w);
+}
+.peek-card { display: block; width: 100%; }
+.peek-card svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 6%;
+  background: #fdfcf8;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .6);
+}
+.peek-slot.won .peek-card svg { box-shadow: 0 0 0 3px var(--gold), 0 12px 30px rgba(0, 0, 0, .65); }
+
+.peek-slot small {
+  font-size: clamp(.7rem, 1.7vmin, .9rem);
+  color: var(--ink-dim);
+  text-align: center;
+  line-height: 1.25;
+}
+.peek-slot.won small { color: var(--gold); font-weight: 600; }
+
+/* A row of four on a phone leaves four thumbnails. Two by two is what makes the
+   cards worth looking at again. */
+@media (max-width: 36rem) {
+  .peek-cards {
+    --pc-w: clamp(54px, min(40vw, 18vh), 190px);
+    grid-template-columns: repeat(2, var(--pc-w));
+  }
+}
+
+/* A screen with no height to give drops the footnotes rather than the cards. */
+@media (max-height: 40rem) {
+  .peek-panel { gap: .5rem; }
+  .peek-close { display: none; }
+  .peek-foot { font-size: .86rem; }
+}
+
+/* ── Asking for a decision ────────────────────────────────────────────────── */
+/* The prompt floats over the felt, wedged into the gap between the middle of the
+   table and your own hand. It used to be a row in the column below the board,
+   which on a phone handed a fifth of the table to a two-button question — and
+   hid neither more nor less than it does now, since the board simply shrank to
+   fit.
+   
+   Partagé par les six tapis depuis que les cinq autres ont abandonné leur barre
+   du bas : c'est la même question posée de la même façon, et l'écrire six fois
+   aurait été six occasions de la poser autrement. Chaque thème n'en règle que la
+   couleur, par `--prompt-bg`.
+   
+   `max-height` et le défilement sont là pour le cas extrême — un téléphone
+   couché, ou un panneau d'enchère à neuf paliers : un panneau qui dépasse du
+   feutre est un panneau dont on ne peut pas atteindre le bas. */
+.bid {
+  position: absolute;
+  left: 50%;
+  bottom: var(--bid-lift, 1rem);
+  transform: translateX(-50%);
+  z-index: 350;
+  width: min(24rem, calc(100% - 1.4rem));
+  max-height: calc(100% - 1.4rem);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: .55rem;
+  padding: .7rem .85rem;
+  border-radius: 18px;
+  background: var(--prompt-bg, rgba(6, 32, 24, .93));
+  border: 1px solid var(--gold-dim);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .6);
+  backdrop-filter: blur(8px);
+}
+
+/* Wide and short: no band between the turn-up and the fan, but a free corner
+   beyond the right edge of the fan. */
+.bid.corner {
+  left: auto;
+  right: .5rem;
+  bottom: .5rem;
+  transform: none;
+  width: min(12rem, 38%);
+  padding: .5rem .55rem;
+  gap: .4rem;
+}
+.bid.corner .bid-title { font-size: .78rem; }
+.bid.corner .bid-actions { flex-direction: column; }
+.bid.corner .bid-actions .btn { width: 100%; min-height: 2.3rem; font-size: .9rem; }
+.bid.corner .bid-actions .btn.suit { min-height: 2.1rem; font-size: 1.2rem; }
+
+.bid-title { margin: 0; font-size: clamp(.9rem, 2vmin, 1.05rem); text-align: center; }
+.bid-actions { display: flex; gap: .45rem; justify-content: center; flex-wrap: wrap; }
+/* Thumb-sized: this is the one control on the table that has to be hit under
+   a clock. */
+.bid-actions .btn {
+  flex: 1 1 auto;
+  min-width: 5rem;
+  min-height: 2.8rem;
+  font-size: clamp(.92rem, 2vmin, 1.05rem);
+}
+.bid-actions .btn.suit { flex: 0 0 auto; min-width: 3.4rem; font-size: 1.5rem; line-height: 1; }
+.bid-actions .btn.suit.red { color: #ff6b57; }
+.bid-actions .btn em { font-style: normal; font-size: 1.25em; vertical-align: -.08em; }
+.bid-actions .btn em.red { color: #b3402f; }
+
+/* Above the side panel it is opened from, and above the recap: whatever else is
+   on screen, this is the question being asked. */
+.exit-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 520;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: .8rem;
+  overflow-y: auto;
+  background: rgba(4, 22, 16, .84);
+  backdrop-filter: blur(5px);
+}
+.exit-modal > .sheet { margin: auto 0; }
+
+/* Each door with the price of taking it written underneath. A row of three
+   buttons alone would be three ways of saying "leave". */
+.exit-choice { display: flex; flex-direction: column; gap: .3rem; }
+.exit-choice small { font-size: .78rem; color: var(--ink-dim); line-height: 1.4; }
+.exit-sheet h2 { margin-bottom: .2rem; }
+
+/* The deal is over and so is the board's usefulness: the recap and the final
+   score get the middle of the screen outright. */
+.verdict {
+  position: absolute;
+  inset: 0;
+  z-index: 460;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: .8rem;
+  overflow-y: auto;
+  background: rgba(4, 22, 16, .82);
+  backdrop-filter: blur(5px);
+}
+/* Auto margins rather than `justify-content: center`: a recap taller than the
+   felt has to scroll from its own top, and centring clips it there instead. */
+.verdict > .sheet { margin: auto 0; }
+
+/* Thrown behind the panel, never over the score it is congratulating. */
+.confetti {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.sheet {
+  width: min(26rem, 100%);
+  background: rgba(10, 40, 30, .96);
+  border: 1px solid var(--gold-dim);
+  border-radius: 18px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .55);
+}
+
+.sheet-sub   { margin: 0; font-size: .78rem; color: var(--ink-dim); text-align: center; }
+.sheet h2    { font-size: 1.15rem; text-align: center; }
+
+.sheet .btn.wide { min-height: 2.8rem; font-size: 1rem; }
+.recap-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.recap-table th { font-size: .62rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-dim); font-weight: 500; }
+.recap-table th:not(:first-child), .recap-table td:not(:first-child) { text-align: right; width: 3.6rem; font-variant-numeric: tabular-nums; }
+.recap-table td { padding: .22rem .2rem; border-bottom: 1px solid var(--felt-line); }
+.recap-table tr.total td { font-weight: 700; color: var(--gold); border-bottom: none; }
+
+/* ── Landscape and small screens ──────────────────────────────────────────── */
+@media (max-height: 560px) {
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc { transition: none !important; }
+}
+

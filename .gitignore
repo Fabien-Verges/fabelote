@@ -1,0 +1,18 @@
+# Dépendances et sorties de build — reconstruites par les Dockerfiles.
+node_modules/
+dist/
+
+# Le paquet de cartes est régénéré par `npm run prebuild` depuis svg-cards.
+belote/public/deck*.svg
+
+# Données locales : bases SQLite de dev et scratch des scripts de vérification.
+belote-api/data/
+belote-api/data-golden/
+belote-api/data-check/
+
+.env
+
+# Les commandes propres à une installation.
+.claude/
+docker-compose.override.yml
+*.log

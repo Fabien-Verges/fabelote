@@ -1,0 +1,24 @@
+/* ── Room list ────────────────────────────────────────────────────────────── */
+.room-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
+
+.room-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  background: rgba(0, 0, 0, .22);
+  border: 1px solid var(--felt-line);
+  border-radius: 10px;
+  color: var(--ink);
+  padding: .65rem .8rem;
+  text-align: left;
+  transition: border-color .12s ease, background .12s ease;
+}
+.room-row:hover:not(:disabled) { border-color: var(--gold-dim); background: rgba(0, 0, 0, .32); }
+.room-row-lock { font-size: 1.05rem; }
+.room-row-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.room-row-main strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.room-row-main small { color: var(--ink-dim); font-size: .74rem; }
+.room-row-count { font-variant-numeric: tabular-nums; color: var(--gold); font-weight: 600; }
+.room-row-count.full { color: var(--ink-dim); }
+

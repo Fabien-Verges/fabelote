@@ -1,0 +1,11 @@
+node_modules
+dist
+# Les sprites de cartes sont régénérés à chaque build depuis svg-cards.
+public/deck.svg
+public/licences.txt
+public/deck-*.svg
+!public/deck-LICENSE.txt
+!public/deck-NOTICE.txt
+!public/deck-AUTHORS.txt
+*.log
+.tarot-cache/

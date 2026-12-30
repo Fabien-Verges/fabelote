@@ -1,0 +1,209 @@
+/* ── Le thème du tamalou ──────────────────────────────────────────────────────
+ * Un tapis ambre, chaud : c'est un jeu de coin de table, pas de tournoi.
+ * Quatrième couleur du salon, après le vert, le bleu et le pourpre. */
+
+.game-tamalou {
+  --felt-a: #6b4a1e;
+  --felt-b: #45300f;
+  --felt-c: #2a1d09;
+  --felt-edge: rgba(240, 214, 160, .24);
+  --gold: #f0d6a0;
+  --gold-dim: #ab9469;
+}
+
+/* ── La barre du bas ────────────────────────────────────────────────────────── */
+
+/* Le panneau de jeu FLOTTE au-dessus du feutre : le tapis ne rétrécit pas pour
+   poser une question. Le placement vient de `.bid`, partagé avec les cinq autres
+   tapis ; il n'y a ici que la disposition en rangée — une phrase, la carte qu'on
+   tient, et trois boutons.
+
+   L'anneau des carrés, lui, se resserre d'autant : ce que le panneau couvre
+   reste couvert, et le carré du bas est le vôtre. Voir `usable()` dans
+   geometry.ts. */
+.game-tamalou { --prompt-bg: rgba(40, 26, 10, .95); }
+
+.game-tamalou .play-bar {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  flex-wrap: wrap;
+  width: min(30rem, calc(100% - 1.4rem));
+}
+
+.game-tamalou .play-hint {
+  margin: 0;
+  flex: 1 1 100%;
+  text-align: center;
+  font-size: .85rem;
+  color: var(--ink-dim);
+}
+
+.game-tamalou .play-bar .btn { min-width: 6rem; }
+
+/* ── Les repères du milieu ────────────────────────────────────────────────────
+ * Le talon et la défausse ont besoin d'être NOMMÉS : deux piles de cartes au
+ * milieu d'un tapis ne se distinguent pas d'elles-mêmes, et prendre la défausse
+ * plutôt que piocher est la première décision du tour. */
+
+.game-tamalou .pile-label {
+  position: absolute;
+  z-index: 90;
+  transform: translate(-50%, -50%);
+  padding: .1rem .45rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .5);
+  border: 1px solid var(--felt-edge);
+  font-size: .62rem;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--gold);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* Une pile sur laquelle on peut cliquer se signale. */
+.game-tamalou .pile-hit {
+  position: absolute;
+  z-index: 210;
+  transform: translate(-50%, -50%);
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background: none;
+  cursor: pointer;
+}
+.game-tamalou .pile-hit.on { border-color: var(--gold); box-shadow: 0 0 14px rgba(240,214,160,.4); }
+/* Désactivée, elle laisse passer le pointeur. Un bouton `disabled` ne se clique
+   pas, mais il continue d'intercepter le pointeur pour tout ce qui est dessous —
+   et celui du talon couvre la carte qu'on vient d'y prendre : on ne pouvait
+   l'attraper que par le bandeau qui dépasse en haut. */
+.game-tamalou .pile-hit:disabled { cursor: default; pointer-events: none; }
+
+/* ── Le total d'une grille, au récap ──────────────────────────────────────── */
+.game-tamalou .totals { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.game-tamalou .totals td { padding: .25rem .2rem; border-bottom: 1px solid rgba(240,214,160,.14); }
+.game-tamalou .totals .pts { text-align: right; font-variant-numeric: tabular-nums; }
+.game-tamalou .totals .me td { color: #fff; font-weight: 600; }
+.game-tamalou .totals .called td:first-child::after { content: ' ✋'; }
+
+/* La carte qu'on tient, dans la barre : assez grande pour être lue d'un coup,
+   assez petite pour ne pas pousser les boutons hors de l'écran en portrait. */
+/* ── Ce que l'action désigne ──────────────────────────────────────────────────
+   Quatre dos identiques devant chaque joueur : sans ceci, « il a remplacé une
+   carte » ne dit jamais LAQUELLE. Le carré s'allume le temps du geste. */
+.game-tamalou .pc.tm-shine .pc-inner {
+  box-shadow: 0 0 0 3px var(--gold, #d4af37), 0 0 22px rgba(240, 214, 160, .55);
+  border-radius: 8px;
+}
+.game-tamalou .pc.tm-shine { animation: tm-pulse .9s ease-out 1; }
+
+@keyframes tm-pulse {
+  0%   { filter: brightness(1); }
+  22%  { filter: brightness(1.5); }
+  100% { filter: brightness(1); }
+}
+
+/* La carte qu'on vient de piocher, soulevée de sa pile : une ombre plus large
+   la détache du tas, et dit qu'elle est en main plutôt que posée. */
+.game-tamalou .pc.tm-held .pc-inner {
+  box-shadow: 0 14px 30px rgba(0, 0, 0, .55), 0 0 0 2px rgba(240, 214, 160, .5);
+  border-radius: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-tamalou .pc.tm-shine { animation: none; }
+}
+
+/* ── Ce qu'on découvre ────────────────────────────────────────────────────────
+   Une carte vue une seule fois doit être RETENUE pour dix tours : à cinquante
+   pixels de large, elle ne l'est pas. Elle passe donc en grand au milieu du
+   feutre, le temps de la mémoriser, puis retourne à sa place — où elle reste
+   affichée quelques secondes comme avant. */
+.game-tamalou .tm-zoom {
+  position: absolute;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: rgba(6, 20, 14, .52);
+  backdrop-filter: blur(2px);
+  cursor: pointer;
+}
+
+.game-tamalou .tm-zoom-row {
+  display: flex;
+  gap: clamp(.6rem, 3vw, 1.6rem);
+  align-items: center;
+}
+
+.game-tamalou .tm-zoom-card {
+  /* La hauteur est la contrainte sur un téléphone couché, la largeur sur un
+     téléphone debout : les deux plafonds, et le plus petit gagne. */
+  width: min(38vh, 44vw, 220px);
+  aspect-ratio: 100 / 145;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, .6), 0 0 0 2px rgba(240, 214, 160, .55);
+}
+.game-tamalou .tm-zoom-card svg,
+.game-tamalou .tm-zoom-card img { width: 100%; height: 100%; display: block; }
+
+/* Deux cartes côte à côte tiennent encore, en resserrant. */
+.game-tamalou .tm-zoom-row .tm-zoom-card + .tm-zoom-card { margin-left: 0; }
+
+/* ── Viser, et savoir qu'on vise ──────────────────────────────────────────────
+   Une carte qu'on traîne doit dire où elle peut aller AVANT d'être lâchée, et
+   sur quoi elle tomberait si on la lâchait maintenant. C'est le vocabulaire déjà
+   posé par le sélecteur de sièges du salon : pointillé pour « ouvert », plein et
+   or pour « ici ». */
+.game-tamalou .pc.tm-open .pc-inner {
+  box-shadow: 0 0 0 2px rgba(240, 214, 160, .55);
+  border-radius: 8px;
+}
+
+.game-tamalou .pc.tm-over .pc-inner {
+  box-shadow: 0 0 0 3px var(--gold, #d4af37), 0 0 26px rgba(240, 214, 160, .7);
+  border-radius: 8px;
+}
+.game-tamalou .pc.tm-over { transform-origin: center; }
+.game-tamalou .pc.tm-over .pc-lift { transform: scale(1.06); }
+
+/* La défausse qu'on peut prendre : elle s'annonce sans clignoter, elle est là
+   en permanence pendant tout le tour de son propriétaire. */
+.game-tamalou .pc.tm-takeable .pc-inner {
+  box-shadow: 0 0 0 2px rgba(240, 214, 160, .45);
+  border-radius: 8px;
+}
+
+/* Ce qu'on porte passe au-dessus de tout, et s'allège un peu. */
+.game-tamalou .pc.tm-carried { z-index: 300 !important; }
+.game-tamalou .pc.tm-carried .pc-inner { box-shadow: 0 26px 46px rgba(0, 0, 0, .6); }
+
+/* ── Les bulles de ce tapis ───────────────────────────────────────────────────
+   Elles disent ici des phrases, pas des mots : « Remplace la n° 2 », « Regarde
+   chez Ordi Lucette ». La bulle partagée tient sur une seule ligne, ce qui la
+   faisait sortir du feutre pour les joueurs assis près d'un bord. Sur ce tapis,
+   et sur lui seul, elle a le droit de passer à la ligne. */
+.game-tamalou .ts-bubble {
+  white-space: normal;
+  max-width: min(11rem, 38vw);
+  text-align: center;
+  line-height: 1.2;
+}
+
+/* Le bouton qui ramène au score, quand on est allé regarder la table. Posé en
+   bas au milieu, là où le panneau du score se tenait : c'est le même geste,
+   dans l'autre sens. */
+/* Effacée, mais toujours mesurée. */
+.game-tamalou .play-bar.hushed { visibility: hidden; }
+
+.game-tamalou .look-back {
+  position: absolute;
+  left: 50%;
+  bottom: calc(2rem + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 470;
+  min-height: 48px;
+  white-space: nowrap;
+}

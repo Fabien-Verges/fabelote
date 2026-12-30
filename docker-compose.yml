@@ -1,0 +1,82 @@
+# ── Votre propre serveur ─────────────────────────────────────────────────────
+#
+#     cp .env.example .env     puis remplissez-le
+#     docker compose up -d
+#
+# Tout se règle dans le .env ; ce fichier n'a pas à être modifié.
+
+services:
+  belote-api:
+    build: ./belote-api
+    restart: unless-stopped
+    volumes:
+      # Les parties en pause et l'historique. NE JAMAIS lancer deux belote-api
+      # sur le même volume : SQLite n'admet qu'un seul serveur à la fois.
+      - data:/data
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+      DATA_PATH: /data
+      APP_NAME: ${APP_NAME:-Fabelote}
+      PUBLIC_URL: ${PUBLIC_URL:-}
+      VOICE_ENABLED: ${VOICE_ENABLED:-true}
+      STUN_URLS: ${STUN_URLS:-}
+      TURN_HOST: ${TURN_HOST:-}
+      TURN_PORT: ${TURN_PORT:-3478}
+      TURN_SECRET: ${TURN_SECRET:-}
+
+  belote:
+    build: ./belote
+    restart: unless-stopped
+    depends_on:
+      belote-api:
+        condition: service_healthy
+        # nginx retient l'adresse du serveur de jeu : il redémarre avec lui.
+        restart: true
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    environment:
+      APP_NAME: ${APP_NAME:-Fabelote}
+      APP_TAGLINE: ${APP_TAGLINE:-}
+      PUBLIC_URL: ${PUBLIC_URL:-}
+      CARD_BACK: ${CARD_BACK:-}
+    volumes:
+      - ./custom:/custom:ro
+
+  # ── Facultatif : COMPOSE_PROFILES=https ────────────────────────────────────
+  # Obtient et renouvelle le certificat tout seul. Inutile si vous avez déjà un
+  # proxy (Traefik, nginx…) : dirigez-le vers HTTP_PORT.
+  caddy:
+    image: caddy:2-alpine
+    profiles: [https]
+    restart: unless-stopped
+    depends_on: [belote]
+    command: caddy reverse-proxy --from ${PUBLIC_URL:-localhost} --to belote:80
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy:/data
+
+  # ── Facultatif : COMPOSE_PROFILES=turn ─────────────────────────────────────
+  # Le relais du vocal, pour les joueurs dont les box refusent de se parler en
+  # direct. Sur le réseau de l'hôte : Linux uniquement.
+  turn:
+    image: coturn/coturn:4.6-alpine
+    profiles: [turn]
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./turn:/etc/coturn:ro
+    entrypoint: ["/bin/sh", "/etc/coturn/start.sh"]
+    environment:
+      TURN_HOST: ${TURN_HOST:-}
+      TURN_PORT: ${TURN_PORT:-3478}
+      TURN_SECRET: ${TURN_SECRET:-}
+      TURN_LOCAL_IP: ${TURN_LOCAL_IP:-}
+      TURN_MIN_PORT: ${TURN_MIN_PORT:-49160}
+      TURN_MAX_PORT: ${TURN_MAX_PORT:-49200}
+
+volumes:
+  data:
+  caddy:

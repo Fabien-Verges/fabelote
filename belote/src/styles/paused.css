@@ -1,0 +1,113 @@
+/* ── Paused games ─────────────────────────────────────────────────────────── */
+.badge-pause {
+  font-size: .72rem;
+  letter-spacing: .06em;
+  color: var(--gold);
+  border: 1px solid var(--gold-dim);
+  border-radius: 999px;
+  padding: .12rem .5rem;
+}
+
+.paused-panel { border-color: var(--gold-dim); }
+
+.paused-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .6rem; }
+
+.paused-row {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  background: rgba(212, 175, 55, .07);
+  border: 1px solid var(--felt-line);
+  border-radius: 12px;
+  padding: .7rem .8rem;
+}
+
+.paused-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .18rem; }
+.paused-name { font-size: .96rem; }
+.paused-meta { font-size: .78rem; color: var(--ink-dim); }
+.paused-when { font-size: .72rem; color: var(--gold-dim); }
+
+.paused-faces { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .3rem; }
+
+.paused-face {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  padding: .12rem .45rem .12rem .12rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .25);
+  border: 1px solid transparent;
+}
+.paused-face .avatar { --avatar-size: 22px; }
+.paused-face em { font-style: normal; font-size: .72rem; color: var(--ink-dim); }
+.paused-face.bot em { opacity: .65; }
+.paused-face.on { border-color: var(--gold-dim); background: rgba(212, 175, 55, .14); }
+.paused-face.on em { color: var(--ink); }
+.paused-face small { font-size: .62rem; color: var(--ink-dim); letter-spacing: .04em; }
+
+/* ── The table on hold ────────────────────────────────────────────────────── */
+.paused-lead { margin: 0; font-size: .84rem; color: var(--ink-dim); }
+.paused-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: .25rem .8rem;
+  margin: 0;
+  font-size: .88rem;
+}
+.paused-facts dt { color: var(--ink-dim); }
+.paused-facts dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.paused-who { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; }
+.paused-who .paused-face { flex-direction: column; gap: .1rem; padding: .4rem .55rem; border-radius: 12px; }
+
+.paused-link {
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+  background: rgba(0, 0, 0, .3);
+  border: 1px solid var(--felt-line);
+  border-radius: 12px;
+  padding: .7rem;
+}
+.paused-link code {
+  font-size: .74rem;
+  color: var(--gold);
+  word-break: break-all;
+}
+.paused-link small { font-size: .68rem; color: var(--ink-dim); }
+
+/* ── Which of the four are you? ───────────────────────────────────────────── */
+.claim-sheet { max-width: 26rem; }
+/* This sheet has no scrolling body of its own, so it pads and scrolls itself. */
+.claim-sheet .claim-hint,
+.claim-sheet .claim-seats,
+.claim-sheet .side-empty { margin-left: 1rem; margin-right: 1rem; }
+.claim-sheet .claim-seats { margin-bottom: 1rem; overflow-y: auto; }
+.claim-hint { margin: 0 0 .2rem; font-size: .88rem; color: var(--ink-dim); }
+
+.claim-seats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  gap: .6rem;
+}
+
+.claim-seat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .4rem;
+  padding: .8rem .5rem;
+  background: rgba(0, 0, 0, .25);
+  border: 1px solid var(--felt-line);
+  border-radius: 12px;
+  color: var(--ink);
+  font-size: .84rem;
+  cursor: pointer;
+  transition: border-color .15s, transform .15s, background .15s;
+}
+.claim-seat:hover:not(:disabled) {
+  border-color: var(--gold);
+  background: rgba(212, 175, 55, .12);
+  transform: translateY(-2px);
+}
+.claim-seat span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+
