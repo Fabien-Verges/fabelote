@@ -13,7 +13,7 @@ Sans compte à créer, sur ordinateur comme sur téléphone.
 
 **Sommaire** · [Essayer](#essayer-en-cinq-minutes) · [Personnaliser](#personnaliser) ·
 [Mettre en ligne](#mettre-en-ligne) · [Salon vocal](#le-salon-vocal) ·
-[Au quotidien](#au-quotidien) · [Ça ne marche pas](#ça-ne-marche-pas) ·
+[Au quotidien](#au-quotidien) · [Besoin d'aide](#besoin-daide) ·
 [Développer](#développer) · [Licence](#licence)
 
 ## Essayer en cinq minutes
@@ -156,9 +156,9 @@ Une mise à jour interrompt les parties en cours ; celles mises **en pause** son
 conservées. Attention : `docker compose down -v` efface tout, y compris ces
 parties.
 
-## Ça ne marche pas
+## Besoin d'aide
 
-| Ce que vous voyez | Ce qu'il faut regarder |
+| Situation | Solution |
 |---|---|
 | `port is already allocated` au lancement | Le port est déjà pris : changez `HTTP_PORT` dans le `.env`. |
 | « Hors ligne » sur la page d'accueil | Le site ne joint pas le serveur de jeu. Regardez `docker compose logs belote-api`. Derrière un proxy, vérifiez les WebSockets. Un pare-feu réglé à la main peut aussi bloquer les échanges entre conteneurs. |
